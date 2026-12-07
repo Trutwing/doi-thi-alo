@@ -1,7 +1,7 @@
 # Đói Thì Alo
 
 Website đặt món ăn và giao hàng, đồ án môn Phân tích Thiết kế Hệ thống thông tin (STU, 2026).
-Nhóm: Đặng Hiếu Trung (DH52302138), Trần Đức Nhật (DH52301419), lớp D23_TH09.
+
 
 Một ứng dụng, bốn cổng theo vai trò: **khách hàng**, **quán ăn**, **shipper**, **quản trị viên**.
 Làm đủ 28 chức năng (FR01 đến FR28), 17 quy tắc nghiệp vụ (BR01 đến BR17) và 9 yêu cầu phi chức năng của báo cáo.
@@ -106,11 +106,3 @@ docs/           tài liệu (xem bảng dưới)
 - **Giao diện:** MUI 9 (Material Design), MUI X Data Grid và Charts, TanStack Query, React Router 7, Bricolage Grotesque và Be Vietnam Pro (tự lưu trong gói, không tải từ mạng).
 - **API:** Express 5, zod 4, jsonwebtoken, bcryptjs, `node:sqlite`.
 - **Mẫu thiết kế:** Singleton, Repository, Service layer, State, Strategy, Factory, Adapter, Observer, Chain of Responsibility, Facade, Provider. Bảng đầy đủ ở [docs/DESIGN.md](docs/DESIGN.md).
-
-## Những điều cần nói thật
-
-- **Ảnh món là minh họa vẽ bằng mã (SVG)**, không phải ảnh chụp. Quán và món trong dữ liệu mẫu là bịa. Khi có ảnh thật, điền đường dẫn vào cột `image_url` của bảng `dishes`, giao diện sẽ dùng ảnh thay cho minh họa.
-- **Thanh toán trực tuyến là giả lập** (`apps/api/src/domain/payment/mockGateway.ts`). Cổng thật chỉ cần viết thêm một bộ chuyển đổi cùng giao diện `PaymentGateway`.
-- **Giỏ hàng nằm ở trình duyệt**, máy chủ tính lại toàn bộ giá khi báo giá và khi đặt, nên sửa giá phía khách không có tác dụng.
-- **Chưa có:** dark mode, thông báo đẩy ra ngoài trình duyệt, bản đồ và định tuyến thật (phí giao tính theo khoảng cách giữa các khu vực), tiếng Anh.
-- **Đã kiểm tra:** 46 bài kiểm thử API; chạy thật bằng trình duyệt cả bốn cổng (đặt hàng COD và online, quán xử lý, shipper giao, khách đánh giá, quản trị duyệt quán, quản lý khuyến mãi, tài khoản, phân công); quét trợ năng bằng axe-core không còn lỗi trên 26 màn hình, ở cả màn hình máy tính và điện thoại. **Chưa kiểm tra** trên Safari/iOS thật và chưa đo tải nặng.
