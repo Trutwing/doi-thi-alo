@@ -22,15 +22,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
   const me = useQuery({ queryKey: qk.me, queryFn: api.auth.me, staleTime: 5 * 60_000, retry: false })
   const setUser = useCallback((u: User) => qc.setQueryData(qk.me, u), [qc])
+  // Đổi người dùng: bỏ dữ liệu của người cũ nhưng giữ nguyên truy vấn `me` đang được theo dõi. Nếu xóa luôn truy vấn này
+  // (qc.clear) thì ô trạng thái đăng nhập mất liên kết và không nhận giá trị mới cho tới khi tải lại trang.
+  const switchUser = useCallback(async (u: User | null) => {
+    await qc.cancelQueries({ queryKey: qk.me })
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== qk.me[0] })
+    qc.setQueryData(qk.me, u)
+  }, [qc])
   const value = useMemo<AuthApi>(() => ({
     user: me.data ?? null,
     loading: me.isLoading,
-    signIn: async (i, p) => { const u = await api.auth.login(i, p); qc.clear(); qc.setQueryData(qk.me, u); return u },
-    signUp: async (b) => { const u = await api.auth.register(b); qc.clear(); qc.setQueryData(qk.me, u); return u },
-    signUpRestaurant: async (b) => { const u = await api.auth.registerRestaurant(b); qc.clear(); qc.setQueryData(qk.me, u); return u },
-    signOut: async () => { await api.auth.logout(); qc.clear(); qc.setQueryData(qk.me, null) },
+    signIn: async (i, p) => { const u = await api.auth.login(i, p); await switchUser(u); return u },
+    signUp: async (b) => { const u = await api.auth.register(b); await switchUser(u); return u },
+    signUpRestaurant: async (b) => { const u = await api.auth.registerRestaurant(b); await switchUser(u); return u },
+    signOut: async () => { await api.auth.logout(); await switchUser(null) },
     setUser,
-  }), [me.data, me.isLoading, qc, setUser])
+  }), [me.data, me.isLoading, switchUser, setUser])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
