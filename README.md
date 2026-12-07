@@ -1,7 +1,7 @@
 # Đói Thì Alo
 
 Website đặt món ăn và giao hàng, đồ án môn Phân tích Thiết kế Hệ thống thông tin (STU, 2026).
-Nhóm: Đặng Hiếu Trung (DH52302138), Trần Đức Nhật (DH52301419), lớp D23_TH09. GVHD: cô Trần Thị Như Ý.
+Nhóm: Đặng Hiếu Trung (DH52302138), Trần Đức Nhật (DH52301419), lớp D23_TH09.
 
 Một ứng dụng, bốn cổng theo vai trò: **khách hàng**, **quán ăn**, **shipper**, **quản trị viên**.
 Làm đủ 28 chức năng (FR01 đến FR28), 17 quy tắc nghiệp vụ (BR01 đến BR17) và 9 yêu cầu phi chức năng của báo cáo.
