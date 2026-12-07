@@ -1,0 +1,36 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
+.skip-link {
+  position: fixed; left: 12px; top: -64px; z-index: 2000;
+  background: #14213D; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none;
+  transition: top .15s;
+}
+.skip-link:focus { top: 12px; }
+
+/* một lần duy nhất khi vào trang chủ: các khối hiện lần lượt */
+@keyframes dta-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hero-in > * { animation: dta-rise .5s cubic-bezier(.2,.7,.2,1) both; }
+.hero-in > *:nth-child(2) { animation-delay: .08s; }
+.hero-in > *:nth-child(3) { animation-delay: .16s; }
+.hero-in > *:nth-child(4) { animation-delay: .24s; }
+
+@keyframes dta-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.live-dot { animation: dta-pulse 2s ease-in-out infinite; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* chạm một lần là nhận, không chờ đoán nhấp đúp để phóng to */
+a, button, [role="button"], input, select, textarea, label { touch-action: manipulation; }
+
+/* màn cảm ứng: vùng bấm tối thiểu 44px */
+@media (pointer: coarse) {
+  .MuiIconButton-root { min-width: 44px; min-height: 44px; }
+  .MuiButton-sizeSmall { min-height: 40px; }
+}
+
+/* cuộn trong hộp thoại hoặc ngăn kéo thì không kéo trang phía sau theo */
+.MuiDialog-paper, .MuiDrawer-paper { overscroll-behavior: contain; }

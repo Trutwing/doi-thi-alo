@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+.vite/
+.env
+.env.*
+.DS_Store
+
+# CSDL SQLite và bản sao lưu sinh ra khi chạy (nạp lại bằng dữ liệu mẫu)
+apps/api/data/

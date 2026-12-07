@@ -1,0 +1,25 @@
+{
+  "name": "doi-thi-alo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Đói Thì Alo - website đặt món ăn và giao hàng",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,yellow \"npm run dev -w @dta/api\" \"npm run dev -w @dta/web\"",
+    "build": "npm run build -w @dta/web",
+    "start": "npm run build && npm run start -w @dta/api",
+    "test": "npm test -w @dta/api",
+    "typecheck": "npm run typecheck -w @dta/api && npm run typecheck -w @dta/web",
+    "seed": "npm run seed:reset -w @dta/api",
+    "backup": "npm run backup -w @dta/api"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
