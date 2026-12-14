@@ -9,6 +9,7 @@ import { PageLoading } from './components/States'
 import { ScrollManager } from './components/ScrollManager'
 import { ToastProvider } from './components/Toast'
 import { useFocusFirstInvalid } from './lib/useFocusFirstInvalid'
+import { useI18n } from './i18n'
 import { LiveProvider } from './live/LiveProvider'
 import { LocationProvider } from './location/LocationProvider'
 import { theme } from './theme/theme'
@@ -31,6 +32,8 @@ const queryClient = new QueryClient({
 
 export default function App() {
   useFocusFirstInvalid()
+  // Đăng ký theo dõi ngôn ngữ ở gốc: đổi ngôn ngữ thì cả cây vẽ lại, nên các chỗ dùng `t` ở phạm vi module cũng được cập nhật.
+  useI18n()
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />

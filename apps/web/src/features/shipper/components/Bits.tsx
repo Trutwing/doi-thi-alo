@@ -3,6 +3,7 @@ import CallOutlined from '@mui/icons-material/CallOutlined'
 import type { ReactNode } from 'react'
 import { formatPhone } from '../../../lib/format'
 
+import { t } from '../../../i18n'
 /** Tiêu đề trang của cổng shipper: đúng một h1. */
 export function PageTitle({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
   return (
@@ -17,7 +18,7 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
 /** Số điện thoại bấm để gọi (`tel:`), vùng bấm cao 44px cho thao tác một tay. */
 export function PhoneLink({ phone, label }: { phone: string; label?: string }) {
   return (
-    <MuiLink href={`tel:${phone}`} aria-label={label ? `${formatPhone(phone)}, gọi ${label}` : `${formatPhone(phone)}, bấm để gọi`} className="tnum" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 44, fontSize: '1rem', fontWeight: 700 }}>
+    <MuiLink href={`tel:${phone}`} aria-label={label ? t('{{phone}}, gọi {{label}}', { phone: formatPhone(phone), label }) : t('{{phone}}, bấm để gọi', { phone: formatPhone(phone) })} className="tnum" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 44, fontSize: '1rem', fontWeight: 700 }}>
       <CallOutlined fontSize="small" aria-hidden />
       {formatPhone(phone)}
     </MuiLink>

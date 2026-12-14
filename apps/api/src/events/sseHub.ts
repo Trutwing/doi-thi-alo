@@ -1,5 +1,5 @@
 import type { Response } from 'express'
-import type { LiveEvent, Role } from '@dta/shared'
+import { POOL_STATUSES, type LiveEvent, type Role } from '@dta/shared'
 import type { Db } from '../db/connection'
 import type { Clock } from '../domain/clock'
 import type { DomainEvent, EventBus } from './eventBus'
@@ -89,6 +89,8 @@ export class SseHub {
         if (e.becamePlaced)
           this.send((c) => c.role === 'restaurant' && c.restaurantId === o.restaurantId, { type: 'order.created', orderId: o.id, code: o.code })
         if (e.enteredPool) this.send((c) => c.role === 'shipper', { type: 'order.available', orderId: o.id, code: o.code })
+        // đơn đang nằm trong chợ đơn (chưa ai nhận) mà đổi trạng thái, bị nhận hoặc bị hủy: shipper nào đang xem chợ đơn cũng phải thấy
+        if (!e.enteredPool && e.previousShipperId === null && POOL_STATUSES.includes(e.fromStatus)) this.send((c) => c.role === 'shipper', { type: 'pool.changed' })
         break
       }
       case 'order.paymentFailed':

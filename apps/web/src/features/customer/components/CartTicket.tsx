@@ -7,43 +7,46 @@ import { Link as RouterLink } from 'react-router-dom'
 import { useCart } from '../../../cart/CartProvider'
 import { Ticket, TicketBody, TicketHead, TicketRow, TicketRule } from '../../../components/Ticket'
 import { ConfirmDialog } from '../../../components/Dialogs'
+import { useI18n } from '../../../i18n'
 import { formatVnd } from '../../../lib/format'
 import { color } from '../../../theme/tokens'
 
 export function Stepper({ value, onChange, name }: { value: number; onChange: (n: number) => void; name: string }) {
+  const { t } = useI18n()
   return (
-    <Box role="group" aria-label={`Số lượng ${name}`} sx={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${color.vien}`, borderRadius: 999, bgcolor: color.trang }}>
-      <IconButton size="small" aria-label={value <= 1 ? `Bỏ ${name}` : `Giảm ${name}`} onClick={() => onChange(value - 1)} sx={{ borderRadius: 999, width: 36, height: 36 }}><RemoveOutlined fontSize="small" /></IconButton>
+    <Box role="group" aria-label={t('Số lượng {{name}}', { name })} sx={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${color.vien}`, borderRadius: 999, bgcolor: color.trang }}>
+      <IconButton size="small" aria-label={value <= 1 ? t('Bỏ {{name}}', { name }) : t('Giảm {{name}}', { name })} onClick={() => onChange(value - 1)} sx={{ borderRadius: 999, width: 36, height: 36 }}><RemoveOutlined fontSize="small" /></IconButton>
       <Typography component="span" className="tnum" aria-live="polite" sx={{ minWidth: 28, textAlign: 'center', fontWeight: 700 }}>{value}</Typography>
-      <IconButton size="small" aria-label={`Thêm ${name}`} onClick={() => onChange(value + 1)} disabled={value >= 50} sx={{ borderRadius: 999, width: 36, height: 36 }}><AddOutlined fontSize="small" /></IconButton>
+      <IconButton size="small" aria-label={t('Thêm {{name}}', { name })} onClick={() => onChange(value + 1)} disabled={value >= 50} sx={{ borderRadius: 999, width: 36, height: 36 }}><AddOutlined fontSize="small" /></IconButton>
     </Box>
   )
 }
 
 /** Giỏ hàng dạng phiếu order, dùng ở cột bên của trang quán và trong ngăn kéo giỏ. */
 export function CartTicket({ onNavigate, showCheckout = true }: { onNavigate?: () => void; showCheckout?: boolean }) {
+  const { t } = useI18n()
   const cart = useCart()
   const [noteFor, setNoteFor] = useState<number | null>(null)
   const [clearing, setClearing] = useState(false)
 
   if (cart.lines.length === 0) {
     return (
-      <Ticket aria-label="Giỏ hàng">
-        <TicketHead title="Giỏ hàng" />
+      <Ticket aria-label={t('Giỏ hàng')}>
+        <TicketHead title={t('Giỏ hàng')} />
         <TicketRule />
         <Box sx={{ px: 2.5, py: 2 }}>
-          <Typography color="text.secondary">Chưa có món nào. Chọn món ở thực đơn, mình giữ giúp bạn ở đây.</Typography>
+          <Typography color="text.secondary">{t('Chưa có món nào. Chọn món ở thực đơn, mình giữ giúp bạn ở đây.')}</Typography>
         </Box>
       </Ticket>
     )
   }
 
   return (
-    <Ticket aria-label="Giỏ hàng">
+    <Ticket aria-label={t('Giỏ hàng')}>
       <TicketHead
-        title="Giỏ hàng"
+        title={t('Giỏ hàng')}
         meta={cart.restaurantName}
-        action={<Button size="small" color="inherit" onClick={() => setClearing(true)} sx={{ color: 'text.secondary' }}>Xóa giỏ</Button>}
+        action={<Button size="small" color="inherit" onClick={() => setClearing(true)} sx={{ color: 'text.secondary' }}>{t('Xóa giỏ')}</Button>}
       />
       <TicketRule />
       <TicketBody>
@@ -56,34 +59,34 @@ export function CartTicket({ onNavigate, showCheckout = true }: { onNavigate?: (
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
               <Stepper value={l.quantity} onChange={(n) => cart.setQuantity(l.dishId, n)} name={l.name} />
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <Typography variant="caption" className="tnum" color="text.secondary">{formatVnd(l.price)} / phần</Typography>
-                <IconButton size="small" aria-label={`Xóa ${l.name} khỏi giỏ`} onClick={() => cart.remove(l.dishId)}><DeleteOutlineOutlined fontSize="small" /></IconButton>
+                <Typography variant="caption" className="tnum" color="text.secondary">{t('{{price}} / phần', { price: formatVnd(l.price) })}</Typography>
+                <IconButton size="small" aria-label={t('Xóa {{name}} khỏi giỏ', { name: l.name })} onClick={() => cart.remove(l.dishId)}><DeleteOutlineOutlined fontSize="small" /></IconButton>
               </Box>
             </Box>
             {noteFor === l.dishId || l.note ? (
               <TextField
-                size="small" fullWidth label="Ghi chú cho quán" value={l.note} onChange={(e) => cart.setNote(l.dishId, e.target.value)}
-                slotProps={{ htmlInput: { maxLength: 120 } }} placeholder="Ví dụ: ít cay, không hành"
+                size="small" fullWidth label={t('Ghi chú cho quán')} value={l.note} onChange={(e) => cart.setNote(l.dishId, e.target.value)}
+                slotProps={{ htmlInput: { maxLength: 120 } }} placeholder={t('Ví dụ: ít cay, không hành')}
               />
             ) : (
-              <Button size="small" onClick={() => setNoteFor(l.dishId)} sx={{ justifySelf: 'start', px: 0.5, minHeight: 28 }}>Thêm ghi chú</Button>
+              <Button size="small" onClick={() => setNoteFor(l.dishId)} sx={{ justifySelf: 'start', px: 0.5, minHeight: 28 }}>{t('Thêm ghi chú')}</Button>
             )}
           </Box>
         ))}
       </TicketBody>
       <TicketRule />
       <TicketBody>
-        <TicketRow label="Tạm tính" value={formatVnd(cart.subtotal)} strong />
-        <Typography variant="caption" color="text.secondary">Phí giao và mã giảm giá tính ở bước đặt hàng.</Typography>
+        <TicketRow label={t('Tạm tính')} value={formatVnd(cart.subtotal)} strong />
+        <Typography variant="caption" color="text.secondary">{t('Phí giao và mã giảm giá tính ở bước đặt hàng.')}</Typography>
       </TicketBody>
       {showCheckout && (
         <Box sx={{ px: 2.5, pt: 1.5, pb: 2 }}>
           <Button component={RouterLink} to="/dat-hang" onClick={onNavigate} variant="contained" color="secondary" size="large" fullWidth>
-            Đặt hàng · {formatVnd(cart.subtotal)}
+            {t('Đặt hàng · {{total}}', { total: formatVnd(cart.subtotal) })}
           </Button>
         </Box>
       )}
-      <ConfirmDialog open={clearing} title="Xóa hết món trong giỏ?" confirmLabel="Xóa giỏ" tone="danger" onClose={() => setClearing(false)} onConfirm={() => { cart.clear(); setClearing(false) }} />
+      <ConfirmDialog open={clearing} title={t('Xóa hết món trong giỏ?')} confirmLabel={t('Xóa giỏ')} tone="danger" onClose={() => setClearing(false)} onConfirm={() => { cart.clear(); setClearing(false) }} />
     </Ticket>
   )
 }

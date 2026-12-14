@@ -11,6 +11,7 @@ import { formatNumber, formatVnd, todayVn } from '../../../lib/format'
 import { color, radius } from '../../../theme/tokens'
 import { PageHeader, srOnly } from '../components/PageHeader'
 
+import { t, getLang } from '../../../i18n'
 type Range = 'day' | 'month'
 const DASH = '#B8C2D8'
 const panel = { bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: `${radius.md}px`, p: { xs: 2, sm: 3 }, minWidth: 0 } as const
@@ -25,28 +26,28 @@ function shift(date: string, range: Range, dir: number): string {
 
 function periodLabel(range: Range, date: string): string {
   const [y, m, d] = date.split('-')
-  if (range === 'month') return `tháng ${m}/${y}`
-  if (date === todayVn()) return `hôm nay, ${d}/${m}/${y}`
-  if (date === todayVn(-1)) return `hôm qua, ${d}/${m}/${y}`
-  return `ngày ${d}/${m}/${y}`
+  if (range === 'month') return t('tháng {{m}}/{{y}}', { m, y })
+  if (date === todayVn()) return t('hôm nay, {{d}}/{{m}}/{{y}}', { d, m, y })
+  if (date === todayVn(-1)) return t('hôm qua, {{d}}/{{m}}/{{y}}', { d, m, y })
+  return t('ngày {{d}}/{{m}}/{{y}}', { d, m, y })
 }
 
 /** Số tiền trên trục: 1,2tr, 450k. Tooltip vẫn hiện đủ bằng formatVnd. */
-const compact = (v: number) => (v >= 1e6 ? `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(v / 1e6)}tr` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(v))
+const compact = (v: number) => (v >= 1e6 ? `${new Intl.NumberFormat(getLang() === 'vi' ? 'vi-VN' : 'en-GB', { maximumFractionDigits: 1 }).format(v / 1e6)}${getLang() === 'vi' ? 'tr' : 'M'}` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(v))
 
 function Figures({ s, label }: { s: RestaurantStats; label: string }) {
   const rate = s.orderCount > 0 ? s.cancelledCount / s.orderCount : 0
   const rows: { k: string; v: string; sub?: string }[] = [
-    { k: 'Số đơn', v: formatNumber(s.orderCount), sub: `${s.deliveredCount} đơn đã giao` },
-    { k: 'Giá trị trung bình mỗi đơn', v: formatVnd(s.avgOrderValue) },
-    { k: 'Tỷ lệ hủy hoặc từ chối', v: percent.format(rate), sub: `${s.cancelledCount} trên ${s.orderCount} đơn` },
+    { k: t('Số đơn'), v: formatNumber(s.orderCount), sub: t('{{count}} đơn đã giao', { count: s.deliveredCount }) },
+    { k: t('Giá trị trung bình mỗi đơn'), v: formatVnd(s.avgOrderValue) },
+    { k: t('Tỷ lệ hủy hoặc từ chối'), v: percent.format(rate), sub: t('{{cancelled}} trên {{count}} đơn', { cancelled: s.cancelledCount, count: s.orderCount }) },
   ]
   return (
     <Box component="section" aria-labelledby="fig-title" sx={{ ...panel, display: 'grid', gap: { xs: 2.5, md: 5 }, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'center' }}>
       <Box>
-        <Typography id="fig-title" variant="subtitle1" component="h2" color="text.secondary">Doanh thu món, {label}</Typography>
+        <Typography id="fig-title" variant="subtitle1" component="h2" color="text.secondary">{t('Doanh thu món, {{label}}', { label })}</Typography>
         <Typography className="tnum" sx={{ fontFamily: 'var(--mui-typography-h1-fontFamily)', fontWeight: 800, fontSize: 'clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem)', lineHeight: 1.05, letterSpacing: '-0.025em', my: 0.5 }}>{formatVnd(s.revenue)}</Typography>
-        <Typography variant="body2" color="text.secondary">Tổng tiền món của các đơn đã giao, chưa gồm phí giao.</Typography>
+        <Typography variant="body2" color="text.secondary">{t('Tổng tiền món của các đơn đã giao, chưa gồm phí giao.')}</Typography>
       </Box>
       <Box component="dl" sx={{ m: 0 }}>
         {rows.map((r, i) => (
@@ -69,33 +70,36 @@ function RevenueChart({ s, label }: { s: RestaurantStats; label: string }) {
   const day = s.range === 'day'
   const step = day ? (narrow ? 3 : 2) : (narrow ? 5 : 2)
   const month = s.date.slice(5, 7)
-  const title = day ? 'Doanh thu theo giờ' : 'Doanh thu theo ngày'
-  const desc = `${title}, ${label}. Tổng ${formatVnd(s.revenue)} từ ${s.deliveredCount} đơn đã giao.`
+  const title = day ? t('Doanh thu theo giờ') : t('Doanh thu theo ngày')
+  const desc = t('{{title}}, {{label}}. Tổng {{revenue}} từ {{count}} đơn đã giao.', { title, label, revenue: formatVnd(s.revenue), count: s.deliveredCount })
   const labels = s.series.map((x) => x.label)
   const busy = s.series.filter((x) => x.orders > 0 || x.revenue > 0)
 
   return (
     <Box component="section" aria-labelledby="chart-title" sx={panel}>
       <Typography id="chart-title" variant="h5" component="h2" sx={{ mb: 1 }}>{title}</Typography>
-      <Box role="figure" aria-label={desc} sx={{ mx: { xs: -1, sm: 0 } }}>
+      {s.deliveredCount === 0 ? (
+        <Typography color="text.secondary" sx={{ py: 2 }}>{t('Chưa có đơn nào giao xong trong {{label}}, nên chưa có doanh thu để vẽ biểu đồ.', { label })}</Typography>
+      ) : null}
+      <Box role="figure" hidden={s.deliveredCount === 0} aria-label={desc} sx={{ mx: { xs: -1, sm: 0 } }}>
         <BarChart
           height={300} hideLegend grid={{ horizontal: true }} aria-label={desc} desc={desc}
           margin={{ left: 4, right: 8, top: 12, bottom: 4 }}
           xAxis={[{
             scaleType: 'band', data: labels, tickLabelInterval: (_v: unknown, i: number) => i % step === 0,
-            valueFormatter: (v: string, ctx) => (ctx.location === 'tooltip' ? (day ? `Lúc ${v}` : `Ngày ${v}/${month}`) : v),
+            valueFormatter: (v: string, ctx) => (ctx.location === 'tooltip' ? (day ? t('Lúc {{time}}', { time: v }) : t('Ngày {{date}}', { date: `${v}/${month}` })) : v),
           }]}
           yAxis={[{ width: 48, valueFormatter: (v: number) => compact(v) }]}
           series={[{
-            data: s.series.map((x) => x.revenue), label: 'Doanh thu món', color: color.lam,
-            valueFormatter: (v, { dataIndex }) => `${formatVnd(v ?? 0)}, ${s.series[dataIndex]?.orders ?? 0} đơn`,
+            data: s.series.map((x) => x.revenue), label: t('Doanh thu món'), color: color.lam,
+            valueFormatter: (v, { dataIndex }) => t('{{revenue}}, {{count}} đơn', { revenue: formatVnd(v ?? 0), count: s.series[dataIndex]?.orders ?? 0 }),
           }]}
         />
       </Box>
       {/* Bảng số liệu cho trình đọc màn hình */}
       <Box sx={srOnly}><table>
         <caption>{desc}</caption>
-        <thead><tr><th scope="col">{day ? 'Giờ' : 'Ngày'}</th><th scope="col">Doanh thu món</th><th scope="col">Số đơn</th></tr></thead>
+        <thead><tr><th scope="col">{day ? t('Giờ') : t('Ngày')}</th><th scope="col">{t('Doanh thu món')}</th><th scope="col">{t('Số đơn')}</th></tr></thead>
         <tbody>
           {busy.map((x) => <tr key={x.label}><th scope="row">{x.label}</th><td>{formatVnd(x.revenue)}</td><td>{x.orders}</td></tr>)}
         </tbody>
@@ -108,21 +112,21 @@ function TopDishes({ s }: { s: RestaurantStats }) {
   const max = Math.max(1, ...s.topDishes.map((t) => t.quantity))
   return (
     <Box component="section" aria-labelledby="top-title" sx={panel}>
-      <Typography id="top-title" variant="h5" component="h2" sx={{ mb: 0.5 }}>Món bán chạy</Typography>
+      <Typography id="top-title" variant="h5" component="h2" sx={{ mb: 0.5 }}>{t('Món bán chạy')}</Typography>
       {s.topDishes.length === 0 ? (
-        <Typography color="text.secondary" sx={{ py: 2 }}>Chưa có món nào bán ra trong khoảng này.</Typography>
+        <Typography color="text.secondary" sx={{ py: 2 }}>{t('Chưa có món nào bán ra trong khoảng này.')}</Typography>
       ) : (
-        <Box component="ol" aria-label="Món bán chạy theo số phần" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-          {s.topDishes.map((t) => (
-            <Box component="li" key={`${t.dishId}-${t.name}`} sx={{ py: 1.25 }}>
+        <Box component="ol" aria-label={t('Món bán chạy theo số phần')} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+          {s.topDishes.map((d) => (
+            <Box component="li" key={`${d.dishId}-${d.name}`} sx={{ py: 1.25 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2 }}>
-                <Typography sx={{ fontWeight: 600 }} noWrap>{t.name}</Typography>
-                <Typography className="tnum" variant="body2" sx={{ whiteSpace: 'nowrap' }}>{formatNumber(t.quantity)} phần</Typography>
+                <Typography sx={{ fontWeight: 600 }} noWrap>{d.name}</Typography>
+                <Typography className="tnum" variant="body2" sx={{ whiteSpace: 'nowrap' }}>{t('{{count}} phần', { count: d.quantity })}</Typography>
               </Box>
               <Box aria-hidden sx={{ height: 6, borderRadius: 3, bgcolor: color.lamNhat, my: 0.75, overflow: 'hidden' }}>
-                <Box sx={{ width: `${(t.quantity / max) * 100}%`, height: '100%', bgcolor: color.lam, borderRadius: 3 }} />
+                <Box sx={{ width: `${(d.quantity / max) * 100}%`, height: '100%', bgcolor: color.lam, borderRadius: 3 }} />
               </Box>
-              <Typography className="tnum" variant="caption" color="text.secondary">{formatVnd(t.revenue)}</Typography>
+              <Typography className="tnum" variant="caption" color="text.secondary">{formatVnd(d.revenue)}</Typography>
             </Box>
           ))}
         </Box>
@@ -149,32 +153,32 @@ export default function StatsPage() {
 
   return (
     <>
-      <PageHeader title="Thống kê" subtitle="Doanh thu và món bán chạy của quán." />
+      <PageHeader title={t('Thống kê')} subtitle={t('Doanh thu và món bán chạy của quán.')} />
       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 3 }}>
-        <ToggleButtonGroup exclusive size="small" value={range} aria-label="Xem theo" onChange={(_, v: Range | null) => v && set({ range: v })} sx={{ bgcolor: color.trang }}>
-          <ToggleButton value="day" sx={{ px: 2.5, minHeight: 40 }}>Ngày</ToggleButton>
-          <ToggleButton value="month" sx={{ px: 2.5, minHeight: 40 }}>Tháng</ToggleButton>
+        <ToggleButtonGroup exclusive size="small" value={range} aria-label={t('Xem theo')} onChange={(_, v: Range | null) => v && set({ range: v })} sx={{ bgcolor: color.trang }}>
+          <ToggleButton value="day" sx={{ px: 2.5, minHeight: 40 }}>{t('Ngày')}</ToggleButton>
+          <ToggleButton value="month" sx={{ px: 2.5, minHeight: 40 }}>{t('Tháng')}</ToggleButton>
         </ToggleButtonGroup>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <Tooltip title={range === 'day' ? 'Ngày trước' : 'Tháng trước'}>
-            <IconButton aria-label={range === 'day' ? 'Ngày trước' : 'Tháng trước'} onClick={() => set({ date: shift(date, range, -1) })}><ChevronLeftOutlined /></IconButton>
+          <Tooltip title={range === 'day' ? t('Ngày trước') : t('Tháng trước')}>
+            <IconButton aria-label={range === 'day' ? t('Ngày trước') : t('Tháng trước')} onClick={() => set({ date: shift(date, range, -1) })}><ChevronLeftOutlined /></IconButton>
           </Tooltip>
           <TextField
-            type="date" size="small" label={range === 'day' ? 'Ngày' : 'Một ngày trong tháng'} value={date}
+            type="date" size="small" label={range === 'day' ? t('Ngày') : t('Một ngày trong tháng')} value={date}
             onChange={(e) => e.target.value && set({ date: e.target.value })}
             slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }} sx={{ minWidth: 190 }}
           />
-          <Tooltip title={range === 'day' ? 'Ngày sau' : 'Tháng sau'}>
-            <span><IconButton aria-label={range === 'day' ? 'Ngày sau' : 'Tháng sau'} disabled={atEnd} onClick={() => set({ date: shift(date, range, 1) })}><ChevronRightOutlined /></IconButton></span>
+          <Tooltip title={range === 'day' ? t('Ngày sau') : t('Tháng sau')}>
+            <span><IconButton aria-label={range === 'day' ? t('Ngày sau') : t('Tháng sau')} disabled={atEnd} onClick={() => set({ date: shift(date, range, 1) })}><ChevronRightOutlined /></IconButton></span>
           </Tooltip>
         </Box>
-        {date !== today ? <Button color="inherit" onClick={() => set({ date: today })}>Về hôm nay</Button> : null}
+        {date !== today ? <Button color="inherit" onClick={() => set({ date: today })}>{t('Về hôm nay')}</Button> : null}
       </Box>
 
       <QueryBoundary
         query={q} isEmpty={(d) => d.orderCount === 0}
         skeleton={<Box sx={{ display: 'grid', gap: 3 }}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={340} /></Box>}
-        empty={<EmptyState title={`Chưa có đơn trong ${label}`} hint="Doanh thu theo giờ và món bán chạy sẽ hiện khi quán có đơn. Thử chọn ngày hoặc tháng khác." />}
+        empty={<EmptyState title={t('Chưa có đơn trong {{label}}', { label })} hint={t('Doanh thu theo giờ và món bán chạy sẽ hiện khi quán có đơn. Thử chọn ngày hoặc tháng khác.')} />}
       >
         {(s) => (
           <Box sx={{ display: 'grid', gap: 3 }}>

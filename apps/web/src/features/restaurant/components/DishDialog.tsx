@@ -9,6 +9,7 @@ import { useToast } from '../../../components/Toast'
 import { formatNumber } from '../../../lib/format'
 import { color, radius } from '../../../theme/tokens'
 
+import { t } from '../../../i18n'
 interface Props {
   open: boolean
   /** Có `dish` là sửa món, không có là thêm món mới. */
@@ -45,7 +46,7 @@ function Form({ dish, categories, defaultCategoryId, defaultArtKind, onClose, on
     mutationFn: (b: DishInput) => (dish ? api.restaurant.updateDish(dish.id, b) : api.restaurant.createDish(b)),
     onSuccess: (d) => {
       qc.invalidateQueries({ queryKey: qk.myMenu })
-      toast.success(dish ? `Đã lưu món ${d.name}` : `Đã thêm món ${d.name}`)
+      toast.success(dish ? t('Đã lưu món {{name}}', { name: d.name }) : t('Đã thêm món {{name}}', { name: d.name }))
       onDone(d.categoryId)
     },
     onError: (e: Error) => {
@@ -75,10 +76,10 @@ function Form({ dish, categories, defaultCategoryId, defaultArtKind, onClose, on
     e.preventDefault()
     const price = Number(digitsOf(priceText))
     const next: Record<string, string> = {}
-    if (name.trim().length < 2) next.name = 'Tên món có ít nhất 2 ký tự.'
-    if (!price) next.price = 'Hãy nhập giá món.'
-    else if (price < 1000) next.price = 'Giá món tối thiểu 1.000đ.'
-    else if (price > MAX_PRICE) next.price = 'Giá món tối đa 5.000.000đ.'
+    if (name.trim().length < 2) next.name = t('Tên món có ít nhất 2 ký tự.')
+    if (!price) next.price = t('Hãy nhập giá món.')
+    else if (price < 1000) next.price = t('Giá món tối thiểu 1.000đ.')
+    else if (price > MAX_PRICE) next.price = t('Giá món tối đa 5.000.000đ.')
     setErrors(next)
     setFormError('')
     if (Object.keys(next).length) return
@@ -90,43 +91,43 @@ function Form({ dish, categories, defaultCategoryId, defaultArtKind, onClose, on
 
   return (
     <form onSubmit={submit} noValidate>
-      <DialogTitle id="dish-title">{dish ? 'Sửa món' : 'Thêm món'}</DialogTitle>
+      <DialogTitle id="dish-title">{dish ? t('Sửa món') : t('Thêm món')}</DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'grid', gap: 2.25, pt: 1 }}>
           {formError ? <Alert severity="error">{formError}</Alert> : null}
           <TextField
-            autoFocus fullWidth label="Tên món" value={name} onChange={(e) => { setName(e.target.value); clear('name') }}
+            autoFocus fullWidth label={t('Tên món')} value={name} onChange={(e) => { setName(e.target.value); clear('name') }}
             error={!!errors.name} helperText={errors.name || ' '} slotProps={{ htmlInput: { maxLength: 80 } }}
           />
           <TextField
-            fullWidth multiline minRows={2} label="Mô tả ngắn" value={description} onChange={(e) => { setDescription(e.target.value); clear('description') }}
-            error={!!errors.description} helperText={errors.description || 'Khách thấy dòng này dưới tên món.'} slotProps={{ htmlInput: { maxLength: 300 } }}
+            fullWidth multiline minRows={2} label={t('Mô tả ngắn')} value={description} onChange={(e) => { setDescription(e.target.value); clear('description') }}
+            error={!!errors.description} helperText={errors.description || t('Khách thấy dòng này dưới tên món.')} slotProps={{ htmlInput: { maxLength: 300 } }}
           />
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
             <TextField
-              label="Giá" value={priceText} onChange={onPrice} error={!!errors.price} helperText={errors.price || 'Giá bán, tính bằng đồng.'}
-              slotProps={{ htmlInput: { inputMode: 'numeric', autoComplete: 'off', className: 'tnum' }, input: { endAdornment: <InputAdornment position="end">đ</InputAdornment> } }}
+              label={t('Giá')} value={priceText} onChange={onPrice} error={!!errors.price} helperText={errors.price || t('Giá bán, tính bằng đồng.')}
+              slotProps={{ htmlInput: { inputMode: 'numeric', autoComplete: 'off', className: 'tnum' }, input: { endAdornment: <InputAdornment position="end">{t('đ')}</InputAdornment> } }}
             />
-            <TextField select label="Danh mục" value={categoryId} onChange={(e) => { setCategoryId(Number(e.target.value)); clear('categoryId') }} error={!!errors.categoryId} helperText={errors.categoryId || ' '}>
+            <TextField select label={t('Danh mục')} value={categoryId} onChange={(e) => { setCategoryId(Number(e.target.value)); clear('categoryId') }} error={!!errors.categoryId} helperText={errors.categoryId || ' '}>
               {categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
             </TextField>
           </Box>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr auto' }, alignItems: 'start' }}>
-            <TextField select label="Loại món" value={artKind} onChange={(e) => { setArtKind(e.target.value as ArtKind); clear('artKind') }} error={!!errors.artKind} helperText={errors.artKind || 'Loại món quyết định hình minh họa khách thấy.'}>
+            <TextField select label={t('Loại món')} value={artKind} onChange={(e) => { setArtKind(e.target.value as ArtKind); clear('artKind') }} error={!!errors.artKind} helperText={errors.artKind || t('Loại món quyết định hình minh họa khách thấy.')}>
               {CUISINES.map((c) => <MenuItem key={c.key} value={c.key}>{c.label}</MenuItem>)}
             </TextField>
             <Box>
               <Box sx={{ width: 148, aspectRatio: '4 / 3', borderRadius: `${radius.sm}px`, overflow: 'hidden', border: `1px solid ${color.vien}` }}>
                 <DishArt kind={artKind} seed={previewSeed} />
               </Box>
-              <Typography variant="caption" color="text.secondary">Hình xem trước</Typography>
+              <Typography variant="caption" color="text.secondary">{t('Hình xem trước')}</Typography>
             </Box>
           </Box>
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button color="inherit" onClick={onClose}>Đóng</Button>
-        <Button type="submit" variant="contained" disabled={save.isPending}>{dish ? 'Lưu món' : 'Thêm món'}</Button>
+        <Button color="inherit" onClick={onClose}>{t('Đóng')}</Button>
+        <Button type="submit" variant="contained" disabled={save.isPending}>{dish ? t('Lưu món') : t('Thêm món')}</Button>
       </DialogActions>
     </form>
   )

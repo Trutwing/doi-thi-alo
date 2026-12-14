@@ -2,7 +2,6 @@ import { Alert, Box, Button, IconButton, InputAdornment, Link as MuiLink, MenuIt
 import ClearOutlined from '@mui/icons-material/ClearOutlined'
 import SearchOutlined from '@mui/icons-material/SearchOutlined'
 import { DataGrid, type GridColDef } from '@mui/x-data-grid'
-import { viVN } from '@mui/x-data-grid/locales'
 import type { OrderSummary } from '@dta/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -14,6 +13,8 @@ import { formatDateTime, formatVnd } from '../../../lib/format'
 import { color, radius } from '../../../theme/tokens'
 import { PageHeader } from '../components/PageHeader'
 
+import { t } from '../../../i18n'
+import { useGridText, useGridColumns } from '../../../i18n/useGridText'
 const PAGE_SIZE = 20
 const STATUS_OPTIONS = [
   { v: '', l: 'Tất cả' },
@@ -25,13 +26,7 @@ const STATUS_OPTIONS = [
   { v: 'rejected', l: 'Quán từ chối' },
 ]
 
-const gridText = {
-  ...viVN.components.MuiDataGrid.defaultProps.localeText,
-  noRowsLabel: 'Không có đơn nào',
-  noResultsOverlayLabel: 'Không tìm thấy đơn nào.',
-}
-
-const itemText = (o: OrderSummary) => (o.itemCount > 1 ? `${o.firstItemName} (${o.itemCount} phần)` : o.firstItemName)
+const itemText = (o: OrderSummary) => (o.itemCount > 1 ? t('{{name}} ({{count}} phần)', { name: o.firstItemName, count: o.itemCount }) : o.firstItemName)
 
 const columns: GridColDef<OrderSummary>[] = [
   {
@@ -47,7 +42,7 @@ const columns: GridColDef<OrderSummary>[] = [
 
 function MobileList({ rows }: { rows: OrderSummary[] }) {
   return (
-    <Box component="ul" aria-label="Danh sách đơn" sx={{ listStyle: 'none', m: 0, p: 0, bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: `${radius.md}px`, overflow: 'hidden' }}>
+    <Box component="ul" aria-label={t('Danh sách đơn')} sx={{ listStyle: 'none', m: 0, p: 0, bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: `${radius.md}px`, overflow: 'hidden' }}>
       {rows.map((o, i) => (
         <li key={o.id}>
           <Box component={RouterLink} to={`/quan-ly/don/${o.id}`} sx={{ display: 'block', p: 2, color: 'inherit', textDecoration: 'none', borderTop: i === 0 ? 0 : `1px solid ${color.vien}`, '&:hover': { bgcolor: color.su } }}>
@@ -69,6 +64,8 @@ function MobileList({ rows }: { rows: OrderSummary[] }) {
 }
 
 export default function HistoryPage() {
+  const gridText = useGridText({ noRowsLabel: 'Không có đơn nào', noResultsOverlayLabel: 'Không tìm thấy đơn nào.' })
+  const cols = useGridColumns(columns)
   const theme = useTheme()
   const table = useMediaQuery(theme.breakpoints.up('lg'))
   const nav = useNavigate()
@@ -105,46 +102,46 @@ export default function HistoryPage() {
 
   return (
     <>
-      <PageHeader title="Lịch sử đơn" subtitle="Tìm lại đơn đã xong hoặc đang chạy theo trạng thái, ngày và mã đơn." />
+      <PageHeader title={t('Lịch sử đơn')} subtitle={t('Tìm lại đơn đã xong hoặc đang chạy theo trạng thái, ngày và mã đơn.')} />
 
-      <Box component="form" role="search" aria-label="Lọc đơn" onSubmit={(e) => e.preventDefault()} sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: '1.5fr 1fr 1fr 1fr' }, alignItems: 'start', mb: 2 }}>
+      <Box component="form" role="search" aria-label={t('Lọc đơn')} onSubmit={(e) => e.preventDefault()} sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: '1.5fr 1fr 1fr 1fr' }, alignItems: 'start', mb: 2 }}>
         <TextField
-          label="Mã đơn hoặc tên khách" size="small" value={text} onChange={(e) => setText(e.target.value)} sx={{ gridColumn: { sm: '1 / -1', lg: 'auto' } }}
+          label={t('Mã đơn hoặc tên khách')} size="small" value={text} onChange={(e) => setText(e.target.value)} sx={{ gridColumn: { sm: '1 / -1', lg: 'auto' } }}
           slotProps={{
             input: {
               startAdornment: <InputAdornment position="start"><SearchOutlined fontSize="small" /></InputAdornment>,
-              endAdornment: text ? <InputAdornment position="end"><IconButton size="small" aria-label="Xóa ô tìm kiếm" onClick={() => { setText(''); update({ q: '' }) }}><ClearOutlined fontSize="small" /></IconButton></InputAdornment> : undefined,
+              endAdornment: text ? <InputAdornment position="end"><IconButton size="small" aria-label={t('Xóa ô tìm kiếm')} onClick={() => { setText(''); update({ q: '' }) }}><ClearOutlined fontSize="small" /></IconButton></InputAdornment> : undefined,
             },
           }}
         />
-        <TextField select size="small" label="Trạng thái" value={status} onChange={(e) => update({ status: e.target.value })}>
-          {STATUS_OPTIONS.map((o) => <MenuItem key={o.v} value={o.v}>{o.l}</MenuItem>)}
+        <TextField select size="small" label={t('Trạng thái')} value={status} onChange={(e) => update({ status: e.target.value })}>
+          {STATUS_OPTIONS.map((o) => <MenuItem key={o.v} value={o.v}>{t(o.l)}</MenuItem>)}
         </TextField>
-        <TextField type="date" size="small" label="Từ ngày" value={from} onChange={(e) => update({ from: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} />
-        <TextField type="date" size="small" label="Đến ngày" value={to} onChange={(e) => update({ to: e.target.value })} slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: from || undefined } }} error={badRange} helperText={badRange ? 'Ngày kết thúc cần sau ngày bắt đầu.' : undefined} />
+        <TextField type="date" size="small" label={t('Từ ngày')} value={from} onChange={(e) => update({ from: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} />
+        <TextField type="date" size="small" label={t('Đến ngày')} value={to} onChange={(e) => update({ to: e.target.value })} slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: from || undefined } }} error={badRange} helperText={badRange ? t('Ngày kết thúc cần sau ngày bắt đầu.') : undefined} />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: 36, mb: 1.5 }}>
-        <Typography variant="body2" color="text.secondary" role="status">{badRange ? '' : res.data ? `${total} đơn` : 'Đang tải…'}</Typography>
-        {filtered ? <Button size="small" color="inherit" onClick={clear}>Xóa bộ lọc</Button> : null}
+        <Typography variant="body2" color="text.secondary" role="status">{badRange ? '' : res.data ? t('{{count}} đơn', { count: total }) : t('Đang tải…')}</Typography>
+        {filtered ? <Button size="small" color="inherit" onClick={clear}>{t('Xóa bộ lọc')}</Button> : null}
       </Box>
 
       {badRange ? (
-        <Alert severity="warning">Chọn lại khoảng ngày: ngày kết thúc cần sau ngày bắt đầu.</Alert>
+        <Alert severity="warning">{t('Chọn lại khoảng ngày: ngày kết thúc cần sau ngày bắt đầu.')}</Alert>
       ) : res.isError ? (
         <ErrorState error={res.error} onRetry={() => res.refetch()} />
       ) : !res.data ? (
-        <Skeleton variant="rounded" height={360} aria-label="Đang tải danh sách đơn" />
+        <Skeleton variant="rounded" height={360} aria-label={t('Đang tải danh sách đơn')} />
       ) : res.data.total === 0 ? (
         <Box sx={{ bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: `${radius.md}px` }}>
           <EmptyState
-            title={filtered ? 'Không có đơn nào khớp bộ lọc' : 'Quán chưa có đơn nào'}
-            hint={filtered ? 'Thử bỏ bớt bộ lọc hoặc chọn khoảng ngày rộng hơn.' : 'Đơn khách đặt sẽ hiện ở đây sau khi tới quán.'}
-            action={filtered ? <Button variant="outlined" onClick={clear}>Xóa bộ lọc</Button> : undefined}
+            title={filtered ? t('Không có đơn nào khớp bộ lọc') : t('Quán chưa có đơn nào')}
+            hint={filtered ? t('Thử bỏ bớt bộ lọc hoặc chọn khoảng ngày rộng hơn.') : t('Đơn khách đặt sẽ hiện ở đây sau khi tới quán.')}
+            action={filtered ? <Button variant="outlined" onClick={clear}>{t('Xóa bộ lọc')}</Button> : undefined}
           />
         </Box>
       ) : table ? (
         <DataGrid
-          aria-label="Lịch sử đơn" autoHeight rows={res.data.items} columns={columns} loading={res.isFetching}
+          aria-label={t('Lịch sử đơn')} autoHeight rows={res.data.items} columns={cols} loading={res.isFetching}
           paginationMode="server" rowCount={res.data.total} paginationModel={{ page: page - 1, pageSize: PAGE_SIZE }} pageSizeOptions={[PAGE_SIZE]}
           onPaginationModelChange={(m) => update({ page: m.page > 0 ? String(m.page + 1) : '' }, true)}
           disableColumnMenu disableColumnFilter disableColumnSelector disableRowSelectionOnClick hideFooterSelectedRowCount

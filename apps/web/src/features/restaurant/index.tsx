@@ -14,6 +14,7 @@ import OrdersPage from './pages/OrdersPage'
 import StatsPage from './pages/StatsPage'
 import StorePage from './pages/StorePage'
 
+import { t } from '../../i18n'
 /** Cổng chủ quán `/quan-ly`: bảng đơn cho bếp, thực đơn, thống kê, thông tin cửa hàng, lịch sử đơn. */
 export default function RestaurantPortal() {
   const board = useBoardOrders()
@@ -24,7 +25,7 @@ export default function RestaurantPortal() {
     {
       to: '/quan-ly', label: 'Đơn hàng', end: true,
       icon: (
-        <Badge color="error" badgeContent={fresh} max={9} slotProps={{ badge: { 'aria-label': `${fresh} đơn mới` } as object }}>
+        <Badge color="error" badgeContent={fresh} max={9} slotProps={{ badge: { 'aria-label': t('{{count}} đơn mới', { count: fresh }) } as object }}>
           <ReceiptLongOutlined />
         </Badge>
       ),

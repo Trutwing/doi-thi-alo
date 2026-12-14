@@ -4,6 +4,7 @@ import { CUISINES } from '@dta/shared'
 import { Link as RouterLink } from 'react-router-dom'
 import { DishArt, artTint } from '../../../components/DishArt'
 import { RatingBadge } from '../../../components/Bits'
+import { useI18n } from '../../../i18n'
 import { color } from '../../../theme/tokens'
 import { formatKm, formatVnd } from '../../../lib/format'
 
@@ -14,6 +15,7 @@ const cuisineLabel = (k: string) => CUISINES.find((c) => c.key === k)?.label ?? 
  * Quán ngoài vùng giao hoặc đang đóng cửa mờ đi nhưng vẫn bấm vào xem được thực đơn.
  */
 export function RestaurantCard({ r, level = 3 }: { r: Card; level?: 2 | 3 }) {
+  const { t } = useI18n()
   const out = r.deliverable === false
   const muted = out || !r.isOpenNow
   return (
@@ -31,20 +33,20 @@ export function RestaurantCard({ r, level = 3 }: { r: Card; level?: 2 | 3 }) {
       <Box sx={{ p: 1.75, display: 'grid', gap: 0.75, flexGrow: 1, alignContent: 'start' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
           <Typography variant="h6" component={level === 2 ? 'h2' : 'h3'} sx={{ lineHeight: 1.25 }}>{r.name}</Typography>
-          <Chip size="small" label={r.isOpenNow ? 'Đang mở' : 'Đã đóng'} sx={{ flexShrink: 0, fontWeight: 700, color: r.isOpenNow ? color.laDua : color.mucNhat, bgcolor: r.isOpenNow ? color.laNhat : '#E8ECF3' }} />
+          <Chip size="small" label={r.isOpenNow ? t('Đang mở') : t('Đã đóng')} sx={{ flexShrink: 0, fontWeight: 700, color: r.isOpenNow ? color.laDua : color.mucNhat, bgcolor: r.isOpenNow ? color.laNhat : '#E8ECF3' }} />
         </Box>
-        <Typography variant="body2" color="text.secondary" noWrap>{cuisineLabel(r.cuisine)} · {r.areaName}</Typography>
+        <Typography variant="body2" color="text.secondary" noWrap>{t(cuisineLabel(r.cuisine))} · {t(r.areaName)}</Typography>
         <RatingBadge rating={r.rating} count={r.ratingCount} />
         <Typography variant="body2" className="tnum" sx={{ color: out ? color.ot : 'text.primary', fontWeight: out ? 600 : 500 }}>
           {r.deliverable === null
-            ? `Chuẩn bị khoảng ${r.prepMinutes} phút`
+            ? t('Chuẩn bị khoảng {{n}} phút', { n: r.prepMinutes })
             : out
-              ? `Ngoài vùng giao (${formatKm(r.distanceKm ?? 0)}, tối đa ${r.deliveryRadiusKm} km)`
-              : `${formatKm(r.distanceKm ?? 0)} · phí giao ${formatVnd(r.deliveryFee ?? 0)} · khoảng ${r.prepMinutes} phút`}
+              ? t('Ngoài vùng giao ({{km}}, tối đa {{max}} km)', { km: formatKm(r.distanceKm ?? 0), max: r.deliveryRadiusKm })
+              : t('{{km}} · phí giao {{fee}} · khoảng {{n}} phút', { km: formatKm(r.distanceKm ?? 0), fee: formatVnd(r.deliveryFee ?? 0), n: r.prepMinutes })}
         </Typography>
         {r.matchedDishes && r.matchedDishes.length > 0 && (
           <Typography variant="caption" color="text.secondary" sx={{ borderTop: `1px dashed ${color.vien}`, pt: 0.75 }}>
-            Có món: {r.matchedDishes.slice(0, 2).map((d) => `${d.name} (${formatVnd(d.price)})`).join(', ')}
+            {t('Có món: {{dishes}}', { dishes: r.matchedDishes.slice(0, 2).map((d) => `${d.name} (${formatVnd(d.price)})`).join(', ') })}
           </Typography>
         )}
       </Box>

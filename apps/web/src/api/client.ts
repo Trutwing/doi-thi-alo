@@ -3,12 +3,25 @@ import type {
   MenuCategory, OrderAction, OrderDto, OrderSummary, Paged, PayRequest, PoolOrder, Promotion, PromotionInput, PublicPromotion, QuoteRequest, QuoteResponse,
   RestaurantCard, RestaurantDetail, RestaurantManage, RestaurantStats, RestaurantStatus, ReviewDto, ReviewRequest, Role, ShipperSummary, User,
 } from '@dta/shared'
+import { translateText } from '../i18n'
 import { syncServerTime } from '../lib/serverTime'
 
+/**
+ * Lỗi từ máy chủ. Máy chủ luôn trả tiếng Việt; `message` và `fields` được dịch lúc đọc (không phải lúc tạo),
+ * nên lỗi còn nằm trong bộ nhớ đệm của TanStack Query vẫn đổi ngôn ngữ theo người dùng.
+ */
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public rule?: string, public fields?: Record<string, string>) {
+  constructor(public status: number, public code: string, message: string, public rule?: string, fields?: Record<string, string>) {
     super(message)
+    Object.defineProperty(this, 'message', { get: () => translateText(message), enumerable: false, configurable: true })
+    if (fields) {
+      Object.defineProperty(this, 'fields', {
+        get: () => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, translateText(v)])),
+        enumerable: true, configurable: true,
+      })
+    }
   }
+  declare fields?: Record<string, string>
 }
 
 type Query = Record<string, string | number | boolean | undefined | null>

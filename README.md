@@ -38,20 +38,75 @@ Muốn xóa sạch dữ liệu và làm lại từ đầu: tắt máy chủ, xó
 
 ## Tài khoản dùng thử
 
-Mật khẩu chung: `Alo@12345`. Trang đăng nhập có sẵn bốn nút điền nhanh.
+Mọi tài khoản đều có mật khẩu `Alo@12345`. Ô đăng nhập nhận cả email lẫn số điện thoại. Trang đăng nhập có bốn nút điền sẵn, lần lượt là `khach1`, `quan1`, `shipper1` và `admin`.
 
-| Vai trò | Email |
-|---|---|
-| Khách hàng | `khach1@doithialo.vn` đến `khach5@doithialo.vn` |
-| Chủ quán | `quan1@doithialo.vn` (Cơm Tấm Cô Ba) đến `quan10@...`; `quan11@...` đang chờ duyệt; `quan12@...` bị từ chối |
-| Shipper | `shipper1@doithialo.vn` đến `shipper4@doithialo.vn` |
-| Quản trị viên | `admin@doithialo.vn` |
+Số đơn bên dưới tính lúc vừa nạp dữ liệu mẫu, sẽ đổi khi bạn đặt thử. Hai đơn "chờ quán xác nhận" nạp sẵn chỉ tồn tại khoảng 6 đến 8 phút sau lần chạy đầu, vì quá 10 phút quán chưa xác nhận thì đơn tự hủy (BR07). Muốn thấy đơn ở cột "Mới" của quán thì tự đặt một đơn.
+
+### Quản trị viên
+
+| Email | Tên | Điện thoại |
+|---|---|---|
+| `admin@doithialo.vn` | Quản trị Đói Thì Alo | 0900000001 |
+
+Lúc mới nạp, admin có sẵn một quán chờ duyệt (`quan11`) và ba đơn đã xác nhận, đang làm hoặc món đã xong mà chưa có shipper, nên thử duyệt quán và phân công shipper được ngay.
+
+### Khách hàng
+
+| Email | Tên | Địa chỉ đã lưu | Đặt được ở quán nào | Đơn lúc mới nạp |
+|---|---|---|---|---|
+| `khach1@doithialo.vn` | Nguyễn Minh Anh, 0901234501 | Nhà: 25/4 Lê Văn Sỹ, Quận 3 (mặc định). Công ty: 68 Nguyễn Huệ, Quận 1 | Cả hai địa chỉ đặt được 8 quán, trừ Cơm Tấm Cô Ba (cách 9,7 và 10,7 km, bán kính giao 6 km) và Cơm Gà Xối Mỡ Thủ Đức (cách 9,7 và 9,1 km, bán kính giao 9 km). Từ Công ty, Bún Bò O Hà cách đúng 6 km nên vẫn đặt được | 25 đơn: 19 đã giao, 1 quán đã xác nhận, 3 bị từ chối, 1 bị hủy, 1 giao không thành |
+| `khach2@doithialo.vn` | Trần Quốc Bảo, 0901234502 | Ký túc xá: 180 Cao Lỗ, Quận 8 | Chỉ Cơm Tấm Cô Ba (1,2 km), các quán khác ở xa quá bán kính giao | 3 đơn: 1 đã giao, 1 đang giao, 1 chờ quán xác nhận |
+| `khach3@doithialo.vn` | Lê Thị Cẩm Tú, 0901234503 | Nhà: 12 Phan Xích Long, Phú Nhuận (mặc định). Nhà bạn: 301 Xô Viết Nghệ Tĩnh, Bình Thạnh | Nhà: Phở Hẻm 24, Bếp Chay An Lạc, Bún Bò O Hà, Chè Bà Năm, Nướng Bếp Than Gò Vấp, Ăn Vặt Cô Lan. Nhà bạn: Phở Hẻm 24, Bếp Chay An Lạc, Nướng Bếp Than Gò Vấp, Ăn Vặt Cô Lan, Cơm Gà Xối Mỡ Thủ Đức | 12 đơn: 7 đã giao, 1 chờ quán xác nhận, 1 từ chối, 1 hủy, 2 giao không thành |
+| `khach4@doithialo.vn` | Phạm Hoàng Long, 0901234504 | Nhà: 45 Nguyễn Văn Quá, Gò Vấp | Nướng Bếp Than Gò Vấp (1,1 km), Ăn Vặt Cô Lan, Bếp Chay An Lạc, Phở Hẻm 24, Bún Bò O Hà | 14 đơn: 12 đã giao, 1 đang làm món, 1 bị từ chối |
+| `khach5@doithialo.vn` | Võ Ngọc Hân, 0901234505 | Nhà: 9 Hoàng Hoa Thám, Tân Bình (mặc định). Công ty: 55 Nguyễn Thị Thập, Quận 7 | Nhà: Bún Bò O Hà (1,4 km), Bếp Chay An Lạc, Phở Hẻm 24, Nướng Bếp Than Gò Vấp, Chè Bà Năm, Ăn Vặt Cô Lan. Công ty: Trà Sữa Mây (1,2 km), Bánh Mì Chú Tư | 17 đơn: 11 đã giao, 1 quán đã xác nhận, 1 món xong chờ shipper, 1 từ chối, 2 hủy, 1 giao không thành |
+
+Quán nào ngoài bán kính giao hoặc đang đóng cửa thì nút Thêm bị khóa và trang quán ghi rõ lý do (BR04). Bún Bò O Hà chỉ bán từ 05:30 đến 11:30 nên buổi chiều sẽ hiện "Đã đóng".
+
+### Chủ quán
+
+Mỗi tài khoản chủ quán gắn với đúng một quán.
+
+| Email | Chủ quán | Quán, khu vực | Giờ bán | Lúc mới nạp |
+|---|---|---|---|---|
+| `quan1@doithialo.vn` | Nguyễn Thị Ba, 0923000001 | Cơm Tấm Cô Ba, Quận 8 | 06:30 đến 22:00 | 12 món. Đơn của `khach2`: 1 chờ xác nhận (trả tiền mặt, ghi chú "Ít cơm, nhiều mỡ hành.") và 1 đang giao bởi `shipper1` |
+| `quan2@doithialo.vn` | Trần Văn Hòa, 0923000002 | Phở Hẻm 24, Quận 3 | 06:00 đến 23:00 | 8 món. 1 đơn của `khach1` đã xác nhận và đã trả online, chưa có shipper |
+| `quan3@doithialo.vn` | Lê Văn Tư, 0923000003 | Bánh Mì Chú Tư, Quận 4 | 06:00 đến 21:30 | 7 món. 1 đơn của `khach5` món đã xong, chờ shipper |
+| `quan4@doithialo.vn` | Phạm Đức Thành, 0923000004 | Nướng Bếp Than Gò Vấp, Gò Vấp | 10:00 đến 23:00 | 9 món. 1 đơn của `khach4` đang làm |
+| `quan5@doithialo.vn` | Huỳnh Thị Năm, 0923000005 | Chè Bà Năm, Quận 5 | 10:00 đến 22:30 | 7 món. 1 đơn của `khach3` chờ xác nhận, đã trả online |
+| `quan6@doithialo.vn` | Đặng Mỹ Linh, 0923000006 | Trà Sữa Mây, Quận 7 | 08:00 đến 22:30 | 10 món. 1 đơn của `khach5` đã xác nhận, `shipper1` đã nhận |
+| `quan7@doithialo.vn` | Võ Thanh Tâm, 0923000007 | Bếp Chay An Lạc, Phú Nhuận | 07:00 đến 21:00 | 7 món |
+| `quan8@doithialo.vn` | Ngô Thị Hà, 0923000008 | Bún Bò O Hà, Tân Bình | 05:30 đến 11:30 | 6 món. Chỉ bán buổi sáng |
+| `quan9@doithialo.vn` | Cao Thị Lan, 0923000009 | Ăn Vặt Cô Lan, Bình Thạnh | 11:00 đến 23:00 | 7 món |
+| `quan10@doithialo.vn` | Lý Văn Phúc, 0923000010 | Cơm Gà Xối Mỡ Thủ Đức, TP. Thủ Đức | 10:00 đến 21:30 | 6 món |
+| `quan11@doithialo.vn` | Phan Thị Sáu, 0923000011 | Bánh Cuốn Nóng Bà Sáu, Quận 6 | 06:00 đến 14:00 | Đang chờ duyệt, 2 món |
+| `quan12@doithialo.vn` | Trịnh Văn Biển, 0923000012 | Hải Sản Biển Xanh, Quận 4 | 16:00 đến 23:30 | Bị từ chối, 1 món |
+
+Hai tài khoản cuối đăng nhập được và vào cổng quản lý quán như bình thường. `quan11` thấy dòng báo quán đang chờ duyệt, khách chưa thấy quán trên trang chủ, nhưng chủ quán vẫn sửa được thông tin và thực đơn. `quan12` thấy lý do bị từ chối: "Giấy phép kinh doanh chưa hợp lệ. Hãy bổ sung giấy phép còn hạn rồi đăng ký lại."
+
+### Shipper
+
+| Email | Tên | Điện thoại | Lúc mới nạp |
+|---|---|---|---|
+| `shipper1@doithialo.vn` | Hoàng Văn Tâm | 0912000001 | Đang giữ 2 đơn: đang giao đơn Cơm Tấm Cô Ba cho `khach2`, và đã nhận đơn Trà Sữa Mây của `khach5` (chưa lấy món). Đã giao 9 đơn, 2 đơn giao không thành |
+| `shipper2@doithialo.vn` | Lương Đức Thắng | 0912000002 | Không giữ đơn nào, đã giao 8 đơn |
+| `shipper3@doithialo.vn` | Bùi Thanh Sơn | 0912000003 | Không giữ đơn nào, đã giao 22 đơn, 1 đơn giao không thành |
+| `shipper4@doithialo.vn` | Đỗ Quang Huy | 0912000004 | Không giữ đơn nào, đã giao 11 đơn, 1 đơn giao không thành |
+
+Tab "Đơn mới" của mọi shipper có sẵn 3 đơn chưa ai nhận: Phở Hẻm 24, Bánh Mì Chú Tư và Nướng Bếp Than Gò Vấp. Mỗi shipper giữ tối đa 3 đơn cùng lúc (BR10).
+
+### Chọn tài khoản nào để thử gì
+
+- Đặt một đơn từ đầu đến khi giao xong: `khach2` với quán `quan1`, vì đây là cặp duy nhất ở gần nhau.
+- Đơn bị từ chối, bị hủy, giao không thành: xem lịch sử đơn của `khach1` và `khach3`.
+- Nhận đơn từ chợ đơn khi đang trống tay: `shipper2`.
+- Duyệt hoặc từ chối quán: `admin` với `quan11`. Muốn xem phía chủ quán thấy gì sau khi bị từ chối thì đăng nhập `quan12`.
+- Đổi địa chỉ lúc thanh toán và xem phí giao đổi theo khoảng cách: `khach1` hoặc `khach3`, vì hai địa chỉ của họ cùng đặt được ở nhiều quán. `khach5` cũng có hai địa chỉ nhưng không quán nào với tới cả hai.
 
 ## Thử một vòng đời đơn hàng
 
 Mở ba cửa sổ trình duyệt (hoặc một cửa sổ thường và hai cửa sổ ẩn danh):
 
-1. **Khách** (`khach1`): chọn khu vực ở góc trên, mở quán "Cơm Tấm Cô Ba", thêm món, nhập mã `ALO10`, đặt hàng.
+1. **Khách** (`khach2`): chọn khu vực ở góc trên, mở quán "Cơm Tấm Cô Ba", thêm món, nhập mã `ALO10`, đặt hàng. Dùng `khach2` vì địa chỉ ký túc xá ở Quận 8 nằm trong bán kính giao của quán, còn `khach1` ở Quận 3 cách quán khoảng 10 km nên không đặt được.
 2. **Quán** (`quan1`): đơn mới hiện ngay ở cột "Mới" kèm đồng hồ đếm ngược 10 phút. Bấm Xác nhận đơn, Bắt đầu làm, Món xong.
 3. **Shipper** (`shipper1`): tab "Đơn mới", Nhận đơn, Đã lấy món, Đã giao xong.
 4. Quay lại cửa sổ khách: trạng thái tự cập nhật theo từng bước, giao xong thì đánh giá được.

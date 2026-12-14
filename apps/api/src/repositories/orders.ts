@@ -155,7 +155,7 @@ export function listOrders(db: Db, f: OrderFilter): { rows: SummaryRow[]; total:
        (select coalesce(sum(i.quantity), 0) from order_items i where i.order_id = o.id) as item_count,
        (select i.name from order_items i where i.order_id = o.id order by i.id limit 1) as first_item_name,
        o.total, o.payment_method, o.payment_status, o.created_at, o.confirm_deadline
-     ${from} order by o.id desc limit ? offset ?`,
+     ${from} order by o.created_at desc, o.id desc limit ? offset ?`,
     ...p, f.limit, f.offset,
   )
   return { rows, total }

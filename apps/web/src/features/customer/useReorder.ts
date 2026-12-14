@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useCart } from '../../cart/CartProvider'
 import { useToast } from '../../components/Toast'
+import { t } from '../../i18n'
 
 /** "Đặt lại": đưa các món của đơn cũ vào giỏ theo giá và tình trạng hiện tại của quán. */
 export function useReorder() {
@@ -21,9 +22,9 @@ export function useReorder() {
       return { r, lines, skipped: order.items.length - lines.length }
     },
     onSuccess: ({ r, lines, skipped }) => {
-      if (lines.length === 0) { toast.error('Quán đã hết các món này nên chưa đặt lại được. Bạn xem thực đơn hiện tại nhé.'); navigate(`/quan/${r.id}`); return }
+      if (lines.length === 0) { toast.error(t('Quán đã hết các món này nên chưa đặt lại được. Bạn xem thực đơn hiện tại nhé.')); navigate(`/quan/${r.id}`); return }
       cart.setAll({ id: r.id, name: r.name }, lines)
-      if (skipped > 0) toast.info(`Đã đưa ${lines.length} món vào giỏ. ${skipped} món đã hết hoặc đã bị gỡ.`)
+      if (skipped > 0) toast.info([t('Đã đưa {{count}} món vào giỏ.', { count: lines.length }), t('{{count}} món đã hết hoặc đã bị gỡ.', { count: skipped })].join(' '))
       navigate('/dat-hang')
     },
     onError: (e: Error) => toast.error(e.message),

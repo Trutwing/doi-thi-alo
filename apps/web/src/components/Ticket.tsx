@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { color } from '../theme/tokens'
 import { formatVnd } from '../lib/format'
 
+import { t } from '../i18n'
 /**
  * "Phiếu order": điểm nhấn duy nhất của giao diện. Quán vỉa hè ghi món lên tập phiếu giấy,
  * nên giỏ hàng, tóm tắt thanh toán, xác nhận và theo dõi đơn đều dùng cùng một mảnh giấy:
@@ -65,7 +66,7 @@ export function TicketRow({ label, value, strong, tone, sub }: { label: ReactNod
 }
 
 /** Dòng tổng tiền cuối phiếu: chữ lớn, đường kẻ liền phía trên. */
-export function TicketTotal({ amount, label = 'Tổng cộng' }: { amount: number; label?: string }) {
+export function TicketTotal({ amount, label = t('Tổng cộng') }: { amount: number; label?: string }) {
   return (
     <>
       <TicketRule solid />

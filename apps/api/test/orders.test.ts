@@ -550,3 +550,85 @@ test('SSE: đúng người nhận đúng sự kiện thời gian thực', async 
     await t.close()
   }
 })
+
+test('SSE: shipper chưa nhận đơn vẫn được báo khi đơn trong chợ đơn đổi trạng thái hoặc bị lấy mất', async () => {
+  const t = await setupApp()
+  const ctrls: AbortController[] = []
+  try {
+    const open = async (c: Client) => {
+      const ctrl = new AbortController()
+      ctrls.push(ctrl)
+      const r = await fetch(`${t.base}/events`, { headers: { cookie: c.cookie }, signal: ctrl.signal })
+      const reader = r.body!.getReader()
+      const dec = new TextDecoder()
+      const events: any[] = []
+      void (async () => {
+        try {
+          for (;;) {
+            const { value, done } = await reader.read()
+            if (done) return
+            for (const m of dec.decode(value).matchAll(/data: (.*)\n\n/g)) events.push(JSON.parse(m[1]))
+          }
+        } catch { /* đóng kết nối */ }
+      })()
+      return events
+    }
+    const wait = () => new Promise((r) => setTimeout(r, 120))
+    const c = await t.as(CUSTOMER)
+    const o = await t.as(OWNER1)
+    const s1 = await t.as(SHIPPER1)
+    const s2 = await t.as('shipper2@doithialo.vn')
+    const e1 = await open(s1), e2 = await open(s2)
+    await wait()
+
+    const order = await t.order(c)
+    assert.equal((await act(o, order.id, 'confirm')).status, 200)
+    await wait()
+    const poolEvents = (ev: any[]) => ev.filter((e) => e.type === 'pool.changed').length
+    assert.equal(poolEvents(e1), 0, 'đơn mới vào chợ đã có order.available, không cần pool.changed')
+
+    assert.equal((await act(o, order.id, 'prepare')).status, 200)
+    await wait()
+    assert.equal(poolEvents(e1), 1, 'đơn trong chợ chuyển sang đang làm: mọi shipper phải làm mới chợ đơn')
+    assert.equal(poolEvents(e2), 1)
+
+    assert.equal((await act(s2, order.id, 'accept')).status, 200)
+    await wait()
+    assert.equal(poolEvents(e1), 2, 'shipper khác nhận đơn: shipper còn lại phải thấy đơn biến mất')
+
+    // đơn đã có shipper thì không còn là chuyện của chợ đơn
+    assert.equal((await act(o, order.id, 'ready')).status, 200)
+    await wait()
+    assert.equal(poolEvents(e1), 2)
+
+    // quản trị viên hủy đơn khi còn trong chợ đơn (khách chỉ hủy được lúc quán chưa xác nhận, BR08)
+    const order2 = await t.order(c)
+    assert.equal((await act(o, order2.id, 'confirm')).status, 200)
+    await wait()
+    const before = poolEvents(e1)
+    assert.equal((await act(await t.as(ADMIN), order2.id, 'cancel', { reason: 'Khách gọi hủy' })).status, 200)
+    await wait()
+    assert.equal(poolEvents(e1), before + 1, 'đơn bị hủy khi còn trong chợ đơn: shipper phải thấy đơn biến mất')
+  } finally {
+    for (const c of ctrls) c.abort()
+    await t.close()
+  }
+})
+
+test('danh sách đơn: mới nhất ở trên theo ngày đặt, kể cả khi mã đơn không theo thứ tự thời gian', async () => {
+  const t = await setupApp({ history: true, live: true })
+  try {
+    for (const [who, query] of [
+      [SHIPPER1, '?status=delivered,delivery_failed,cancelled&pageSize=100'],
+      [OWNER1, '?status=delivered,delivery_failed,cancelled,rejected,placed,delivering&pageSize=100'],
+      [ADMIN, '?pageSize=100'],
+    ] as const) {
+      const c = await t.as(who)
+      const r = await c.get(`/orders${query}`)
+      assert.equal(r.status, 200)
+      const times: string[] = r.body.items.map((o: any) => o.createdAt)
+      assert.ok(times.length >= 3, `${who} phải có đủ đơn để kiểm tra`)
+      assert.deepEqual(times, [...times].sort().reverse(), `${who}: danh sách phải xếp từ mới tới cũ`)
+    }
+  } finally { await t.close() }
+})

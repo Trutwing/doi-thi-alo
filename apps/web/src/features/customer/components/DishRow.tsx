@@ -2,6 +2,7 @@ import { Box, Button, Typography } from '@mui/material'
 import type { Dish } from '@dta/shared'
 import { DishArt, artTint } from '../../../components/DishArt'
 import { RatingBadge } from '../../../components/Bits'
+import { useI18n } from '../../../i18n'
 import { formatVnd } from '../../../lib/format'
 import { color } from '../../../theme/tokens'
 import { Stepper } from './CartTicket'
@@ -10,6 +11,7 @@ import { Stepper } from './CartTicket'
 export function DishRow({ dish, quantity, canOrder, blockedReason, onAdd, onQuantity }: {
   dish: Dish; quantity: number; canOrder: boolean; blockedReason?: string; onAdd: () => void; onQuantity: (n: number) => void
 }) {
+  const { t } = useI18n()
   const soldOut = !dish.isAvailable
   const disabled = soldOut || !canOrder
   return (
@@ -20,7 +22,7 @@ export function DishRow({ dish, quantity, canOrder, blockedReason, onAdd, onQuan
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: 0.25 }}>
           <Typography className="tnum" sx={{ fontWeight: 800, color: soldOut ? 'text.secondary' : 'text.primary' }}>{formatVnd(dish.price)}</Typography>
           {dish.ratingCount > 0 && <RatingBadge rating={dish.rating} count={dish.ratingCount} />}
-          {soldOut && <Typography variant="caption" sx={{ color: color.ot, fontWeight: 700 }}>Hết món</Typography>}
+          {soldOut && <Typography variant="caption" sx={{ color: color.ot, fontWeight: 700 }}>{t('Hết món')}</Typography>}
         </Box>
       </Box>
       <Box sx={{ position: 'relative', alignSelf: 'start' }}>
@@ -29,7 +31,7 @@ export function DishRow({ dish, quantity, canOrder, blockedReason, onAdd, onQuan
           {quantity > 0 ? (
             <Stepper value={quantity} onChange={onQuantity} name={dish.name} />
           ) : (
-            <Button variant="outlined" size="small" disabled={disabled} onClick={onAdd} aria-label={`Thêm ${dish.name} vào giỏ`} title={disabled ? blockedReason : undefined} sx={{ bgcolor: color.trang, borderRadius: 999, minWidth: 76, borderColor: color.lam, '&:hover': { bgcolor: color.lamNhat } }}>Thêm</Button>
+            <Button variant="outlined" size="small" disabled={disabled} onClick={onAdd} aria-label={t('Thêm {{name}} vào giỏ', { name: dish.name })} title={disabled ? blockedReason : undefined} sx={{ bgcolor: color.trang, borderRadius: 999, minWidth: 76, borderColor: color.lam, '&:hover': { bgcolor: color.lamNhat } }}>{t('Thêm')}</Button>
           )}
         </Box>
       </Box>

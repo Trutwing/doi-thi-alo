@@ -4,6 +4,7 @@ import { api, qk, type OrderQuery } from '../../api/client'
 import { useOrders } from '../../api/hooks'
 import { serverNow } from '../../lib/serverTime'
 
+import { t } from '../../i18n'
 /** Đơn đang chạy trong bếp: dùng chung cho bảng đơn, huy hiệu điều hướng và tiêu đề tab. */
 export const BOARD_QUERY: OrderQuery = { status: 'placed,confirmed,preparing,ready,delivering', pageSize: 100 }
 export const useBoardOrders = () => useOrders(BOARD_QUERY)
@@ -26,7 +27,7 @@ export function useNewOrderTitle(count: number) {
   useEffect(() => {
     if (count <= 0) return
     const base = document.title
-    document.title = `(${count}) Đơn mới · Đói Thì Alo`
+    document.title = `(${count}) ${t('Đơn mới')} · Đói Thì Alo`
     return () => { document.title = base }
   }, [count])
 }

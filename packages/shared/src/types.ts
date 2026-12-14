@@ -324,4 +324,5 @@ export type LiveEvent =
   | { type: 'order.created'; orderId: number; code: string } // quán và admin nhận
   | { type: 'order.updated'; orderId: number; code: string; status: OrderStatus; message: string } // khách, quán, shipper liên quan, admin
   | { type: 'order.available'; orderId: number; code: string } // shipper nhận khi có đơn vào chợ
+  | { type: 'pool.changed' } // mọi shipper khi đơn đang nằm trong chợ đơn đổi trạng thái hoặc rời chợ (bị nhận, bị hủy)
   | { type: 'restaurant.updated'; restaurantId: number; status: RestaurantStatus } // chủ quán khi được duyệt/từ chối

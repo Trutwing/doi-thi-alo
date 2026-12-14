@@ -2,7 +2,8 @@ import { Alert, Box, Button, CircularProgress, Skeleton, Stack, Typography } fro
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
-export const PageLoading = ({ label = 'Đang tải…' }: { label?: string }) => (
+import { t } from '../i18n'
+export const PageLoading = ({ label = t('Đang tải…') }: { label?: string }) => (
   <Box role="status" sx={{ display: 'grid', placeItems: 'center', minHeight: '40vh', gap: 1.5, color: 'text.secondary' }}>
     <CircularProgress size={28} aria-label={label} />
     <Typography variant="body2">{label}</Typography>
@@ -21,9 +22,9 @@ export function EmptyState({ title, hint, action, as = 'p' }: { title: string; h
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const message = error instanceof Error ? error.message : 'Có lỗi xảy ra. Bạn thử lại sau ít phút nhé.'
+  const message = error instanceof Error ? error.message : t('Có lỗi xảy ra. Bạn thử lại sau ít phút nhé.')
   return (
-    <Alert severity="error" sx={{ my: 2 }} action={onRetry ? <Button color="inherit" size="small" onClick={onRetry}>Thử lại</Button> : undefined}>
+    <Alert severity="error" sx={{ my: 2 }} action={onRetry ? <Button color="inherit" size="small" onClick={onRetry}>{t('Thử lại')}</Button> : undefined}>
       {message}
     </Alert>
   )

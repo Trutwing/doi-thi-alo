@@ -3,6 +3,7 @@ import type { LiveEvent } from '@dta/shared'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { useToast } from '../components/Toast'
+import { t, translateText } from '../i18n'
 
 const Ctx = createContext(false)
 /** true khi đang nhận được sự kiện thời gian thực. */
@@ -32,20 +33,23 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       switch (ev.type) {
         case 'order.created':
           refresh('orders', 'my-stats', 'admin-stats')
-          if (role === 'restaurant') toast.info(`Có đơn mới ${ev.code}. Mở đơn để xác nhận trong 10 phút.`)
+          if (role === 'restaurant') toast.info(t('Có đơn mới {{code}}. Mở đơn để xác nhận trong 10 phút.', { code: ev.code }))
           break
         case 'order.updated':
           refresh('orders', 'pool', 'shipper-summary', 'my-stats', 'admin-stats', 'admin-shippers')
           qc.invalidateQueries({ queryKey: ['order', ev.orderId] })
-          toast.info(ev.message)
+          toast.info(translateText(ev.message))
           break
         case 'order.available':
           refresh('pool')
-          if (role === 'shipper') toast.info(`Có đơn mới ${ev.code} trong chợ đơn.`)
+          if (role === 'shipper') toast.info(t('Có đơn mới {{code}} trong chợ đơn.', { code: ev.code }))
+          break
+        case 'pool.changed':
+          refresh('pool')
           break
         case 'restaurant.updated':
           refresh('my-restaurant', 'admin-restaurants')
-          toast.info(ev.status === 'approved' ? 'Quán của bạn đã được duyệt. Khách đã thấy quán trên Đói Thì Alo.' : 'Trạng thái quán của bạn vừa thay đổi.')
+          toast.info(ev.status === 'approved' ? t('Quán của bạn đã được duyệt. Khách đã thấy quán trên Đói Thì Alo.') : t('Trạng thái quán của bạn vừa thay đổi.'))
           break
       }
     }

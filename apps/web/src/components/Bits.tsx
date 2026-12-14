@@ -7,9 +7,10 @@ import { color } from '../theme/tokens'
 import { formatRating, formatVnd } from '../lib/format'
 import { serverNow } from '../lib/serverTime'
 
+import { t } from '../i18n'
 export function StatusChip({ status, size = 'small' }: { status: OrderStatus; size?: 'small' | 'medium' }) {
   const s = STATUS_STYLE[status]
-  return <Chip size={size} label={ORDER_STATUS_LABEL[status]} sx={{ color: s.fg, bgcolor: s.bg, fontWeight: 700 }} />
+  return <Chip size={size} label={t(ORDER_STATUS_LABEL[status])} sx={{ color: s.fg, bgcolor: s.bg, fontWeight: 700 }} />
 }
 
 export const Money = ({ value, discount = false, strong = false }: { value: number; discount?: boolean; strong?: boolean }) => (
@@ -20,7 +21,7 @@ export const Money = ({ value, discount = false, strong = false }: { value: numb
 
 /** Điểm sao: số đứng trước để quét nhanh, sao chỉ là phụ. */
 export function RatingBadge({ rating, count }: { rating: number | null; count?: number }) {
-  if (rating === null) return <Typography variant="caption" color="text.secondary">Chưa có đánh giá</Typography>
+  if (rating === null) return <Typography variant="caption" color="text.secondary">{t('Chưa có đánh giá')}</Typography>
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
       <Rating value={1} max={1} readOnly size="small" aria-hidden sx={{ color: color.nghe }} />
@@ -31,7 +32,7 @@ export function RatingBadge({ rating, count }: { rating: number | null; count?: 
 }
 
 /** Đếm ngược tới một thời điểm (BR07: 10 phút để quán xác nhận). */
-export function Countdown({ to, label = 'Còn' }: { to: string; label?: string }) {
+export function Countdown({ to, label = t('Còn') }: { to: string; label?: string }) {
   const [now, setNow] = useState(() => serverNow())
   useEffect(() => { const t = setInterval(() => setNow(serverNow()), 1000); return () => clearInterval(t) }, [])
   const left = Math.max(0, new Date(to).getTime() - now)
