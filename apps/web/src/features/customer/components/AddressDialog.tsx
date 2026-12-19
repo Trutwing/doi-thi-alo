@@ -7,6 +7,7 @@ import { useToast } from '../../../components/Toast'
 import { t as tNow, useI18n } from '../../../i18n'
 import { useDeliveryArea } from '../../../location/LocationProvider'
 import { useAuth } from '../../../auth/AuthProvider'
+import { MAPS_ENABLED, MapPicker, nearestArea } from './MapPicker'
 
 const blank = (name: string, areaId: number | null): AddressInput => ({ label: tNow('Nhà'), recipientName: name, phone: '', street: '', areaId: areaId ?? 0, isDefault: false })
 
@@ -44,6 +45,17 @@ export function AddressDialog({ open, address, onClose, onSaved }: { open: boole
           <TextField label={t('Tên gọi')} value={form.label} onChange={(e) => set('label', e.target.value)} error={!!err('label')} helperText={err('label') || t('Ví dụ: Nhà, Công ty')} slotProps={{ htmlInput: { maxLength: 30 } }} />
           <TextField label={t('Tên người nhận')} value={form.recipientName} onChange={(e) => set('recipientName', e.target.value)} error={!!err('recipientName')} helperText={err('recipientName')} autoComplete="name" />
           <TextField label={t('Số điện thoại người nhận')} value={form.phone} onChange={(e) => set('phone', e.target.value.replace(/\D/g, '').slice(0, 10))} error={!!err('phone')} helperText={err('phone') || t('10 số, bắt đầu bằng 0')} autoComplete="tel" slotProps={{ htmlInput: { inputMode: 'tel' } }} />
+          {MAPS_ENABLED && (
+            <MapPicker
+              center={areas.find((a) => a.id === form.areaId) ?? null}
+              onPick={(p) => {
+                const near = nearestArea(areas, p)
+                setForm((f) => ({ ...f, street: p.street || f.street, areaId: near?.id ?? f.areaId }))
+                setFields((x) => ({ ...x, street: '', areaId: '' }))
+                toast.success(t('Đã điền địa chỉ từ bản đồ, bạn có thể sửa lại.'))
+              }}
+            />
+          )}
           <TextField label={t('Số nhà, tên đường')} value={form.street} onChange={(e) => set('street', e.target.value)} error={!!err('street')} helperText={err('street')} autoComplete="street-address" />
           <TextField select label={t('Khu vực')} value={form.areaId || ''} onChange={(e) => set('areaId', Number(e.target.value))} error={!!err('areaId')} helperText={err('areaId') || t('Phí giao tính theo khoảng cách tới khu vực này')}>
             {areas.map((a) => <MenuItem key={a.id} value={a.id}>{t(a.name)}</MenuItem>)}

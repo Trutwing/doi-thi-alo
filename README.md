@@ -36,6 +36,10 @@ Mở http://localhost:4000.
 
 Muốn xóa sạch dữ liệu và làm lại từ đầu: tắt máy chủ, xóa thư mục `apps/api/data`, chạy lại.
 
+## Chọn địa chỉ trên bản đồ
+
+Hộp thoại thêm địa chỉ có nút "Chọn trên bản đồ": kéo bản đồ để đặt ghim, ô số nhà và khu vực tự điền theo vị trí. Dùng bản đồ OpenStreetMap (Leaflet) và tra địa chỉ bằng Nominatim, không cần khóa API hay thẻ thanh toán, nhưng cần có mạng. Nominatim chỉ hợp với lượng truy cập nhỏ như demo đồ án. Chạy thật với nhiều người dùng thì nên đổi sang dịch vụ có hợp đồng.
+
 ## Tài khoản dùng thử
 
 Mọi tài khoản đều có mật khẩu `Alo@12345`. Ô đăng nhập nhận cả email lẫn số điện thoại. Trang đăng nhập có bốn nút điền sẵn, lần lượt là `khach1`, `quan1`, `shipper1` và `admin`.
