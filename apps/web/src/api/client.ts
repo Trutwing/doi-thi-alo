@@ -72,6 +72,7 @@ export interface RestaurantInput {
 
 // Mẫu Facade: giao diện chỉ gọi `api.*`, không nơi nào khác biết đường dẫn hay cách xử lý lỗi.
 export const api = {
+  alo: (b: { text: string; areaId: number; ai: boolean; previous?: string; below?: number }) => post<import("@dta/shared").AloReply>("/alo", b),
   auth: {
     me: () => get<{ user: User | null }>('/auth/session').then((r) => r.user),
     login: (identifier: string, password: string) => post<{ user: User }>('/auth/login', { identifier, password }).then((r) => r.user),

@@ -1,5 +1,7 @@
 # Đói Thì Alo
 
+Xem [hướng dẫn Alo AI](ALO-AI.md) để chạy bản tích hợp chatbot.
+
 Website đặt món ăn và giao hàng, đồ án môn Phân tích Thiết kế Hệ thống thông tin (STU, 2026).
 
 

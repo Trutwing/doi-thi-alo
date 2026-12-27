@@ -326,3 +326,14 @@ export type LiveEvent =
   | { type: 'order.available'; orderId: number; code: string } // shipper nhận khi có đơn vào chợ
   | { type: 'pool.changed' } // mọi shipper khi đơn đang nằm trong chợ đơn đổi trạng thái hoặc rời chợ (bị nhận, bị hủy)
   | { type: 'restaurant.updated'; restaurantId: number; status: RestaurantStatus } // chủ quán khi được duyệt/từ chối
+
+export interface AloChoice {
+  restaurant: { id: number; name: string }
+  distanceKm: number
+  dish: Dish
+}
+export interface AloReply {
+  choices: AloChoice[]
+  source: 'Gemini' | 'SQLite' | 'Dự phòng'
+  message: string
+}

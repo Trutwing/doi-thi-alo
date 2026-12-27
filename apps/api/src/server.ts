@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { API_ROOT } from './config'
 import { createApp } from './app'
 import { ShiftedClock, systemClock } from './domain/clock'
 import { loadConfig } from './config'
@@ -6,6 +8,7 @@ import { seedDatabase } from './db/seed'
 import { startBackups } from './jobs/backup'
 import { startScheduler } from './jobs/scheduler'
 
+if (existsSync(API_ROOT + "/.env")) process.loadEnvFile(API_ROOT + "/.env")
 const config = loadConfig()
 const db = openDb(config.dbPath)
 if (config.seedOnEmpty && isEmptyDb(db)) {

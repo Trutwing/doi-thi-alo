@@ -1,3 +1,4 @@
+import { AloChat } from './AloChat'
 import { AppBar, Avatar, Badge, BottomNavigation, BottomNavigationAction, Box, Button, Divider, IconButton, InputAdornment, ListItemIcon, Menu, MenuItem, TextField, Toolbar, Typography, useMediaQuery, useTheme } from '@mui/material'
 import SearchOutlined from '@mui/icons-material/SearchOutlined'
 import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined'
@@ -125,6 +126,7 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
           {tabs.map((tab) => <BottomNavigationAction key={tab.to} component={NavLink} to={tab.to} label={t(tab.label)} icon={tab.icon} />)}
         </BottomNavigation>
       )}
+      {user?.role === "customer" && loc.pathname !== "/dat-hang" && <AloChat key={user.id} showCart={() => setCartOpen(true)} />}
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </Box>
   )

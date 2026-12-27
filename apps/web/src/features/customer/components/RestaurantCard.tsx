@@ -17,17 +17,17 @@ const cuisineLabel = (k: string) => CUISINES.find((c) => c.key === k)?.label ?? 
 export function RestaurantCard({ r, level = 3 }: { r: Card; level?: 2 | 3 }) {
   const { t } = useI18n()
   const out = r.deliverable === false
-  const muted = out || !r.isOpenNow
+  const muted = !r.isOpenNow
   return (
     <Box
       component={RouterLink} to={`/quan/${r.id}`}
       sx={{
-        display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: '14px', overflow: 'hidden',
+        display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: '10px', overflow: 'hidden',
         transition: 'transform .18s ease, border-color .18s ease', '&:hover': { transform: 'translateY(-2px)', borderColor: color.lam },
         '@media (prefers-reduced-motion: reduce)': { '&:hover': { transform: 'none' } },
       }}
     >
-      <Box sx={{ position: 'relative', aspectRatio: '16 / 9', bgcolor: artTint(r.cuisine), filter: muted ? 'grayscale(.55)' : 'none', opacity: muted ? 0.85 : 1 }}>
+      <Box sx={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', bgcolor: artTint(r.cuisine), filter: muted ? 'grayscale(.3)' : 'none', opacity: muted ? 0.85 : 1 }}>
         <DishArt kind={r.cuisine} seed={r.artSeed} />
       </Box>
       <Box sx={{ p: 1.75, display: 'grid', gap: 0.75, flexGrow: 1, alignContent: 'start' }}>
@@ -56,7 +56,7 @@ export function RestaurantCard({ r, level = 3 }: { r: Card; level?: 2 | 3 }) {
 
 export function RestaurantGrid({ items, level = 3 }: { items: Card[]; level?: 2 | 3 }) {
   return (
-    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' } }}>
+    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: { xs: 2, md: 3 }, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' } }}>
       {items.map((r) => <Box component="li" key={r.id} sx={{ display: 'flex', '& > a': { flexGrow: 1 } }}><RestaurantCard r={r} level={level} /></Box>)}
     </Box>
   )

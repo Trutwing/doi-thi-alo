@@ -24,11 +24,11 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts --seed-on-empty",
-    "start": "tsx src/server.ts --seed-on-empty",
+    "start": "node --import tsx src/server.ts --seed-on-empty",
     "seed": "tsx src/db/seed.ts",
     "seed:reset": "tsx src/db/seed.ts --reset",
     "backup": "tsx src/jobs/backup.ts",
-    "test": "tsx --test \"test/**/*.test.ts\"",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   }
 }
