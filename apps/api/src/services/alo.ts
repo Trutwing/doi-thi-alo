@@ -40,59 +40,96 @@ export async function rank(text: string, items: AloChoice[], key: string, reques
 const fold = normalizeText
 const wordsOf = (s: string) => s.toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu) ?? []
 const sameWord = (typed: string, word: string) => (typed === fold(typed) ? typed === fold(word) : typed === word)
-// Từ đệm hoặc chỉ ý định, không phải tên món: không lọc theo chúng và không báo là chưa hiểu (đã bỏ dấu).
-const FILLER = new Set(('toi minh muon an uong gi do la co khong mon nao nhe cho giup goi y tim hom nay duoi tren khoang nguoi phan ' +
-  'mot hai ba bon nam va voi cua tai re hon ngon gan quan nong nhanh can mua dat xin vui long di nua the ma de ban oi').split(' '))
+// Từ đệm giữ nguyên dấu để không nuốt nhầm từ tên món (vd: "nấm" !== "năm", bỏ "nóng" khỏi danh sách vì có "bánh cuốn nóng").
+const FILLER = ('tôi mình muốn ăn uống gì đó là có không món nào nhé cho giúp gợi ý tìm hôm nay dưới trên khoảng người phần ' +
+  'một hai ba bốn năm và với của tại rẻ hơn ngon gần quán nhanh cần mua đặt xin vui lòng đi nữa thế mà để bạn ơi đồ thức vnd').split(' ')
 // Từ món quen thuộc. Nhận ra được cả khi quán đang đóng cửa, lúc đó trả "chưa tìm thấy" thay vì "chưa hiểu".
-const FOOD_WORDS = ['cơm', 'tấm', 'bún', 'bò', 'trà', 'sữa', 'bánh', 'mì', 'phở', 'chay', 'cay', 'nướng', 'gà', 'sườn', 'chè', 'cà', 'phê', 'pizza', 'sushi']
+const FOOD_WORDS = ['cơm', 'tấm', 'bún', 'bò', 'trà', 'sữa', 'bánh', 'mì', 'phở', 'chay', 'cay', 'nướng', 'gà', 'sườn', 'chè', 'cà', 'phê', 'pizza', 'sushi', 'nước']
+// Từ đồng nghĩa nhóm đồ uống: khớp danh mục đồ uống hoặc tên món đồ uống phổ biến.
+const DRINK_WORDS = ['nước', 'trà', 'sữa', 'cà', 'phê', 'ép', 'sinh', 'soda', 'sâm', 'thạch', 'khúc', 'bạch']
+const DRINK_CATEGORY = /uong|nuoc|giai khat|thuc uong/
+
+export interface InterpretOptions {
+  /** Toàn bộ món đang mở trước khi cắt giá: dùng để nhận diện từ khóa hợp lệ dù món vượt ngân sách. */
+  knownPool?: AloChoice[]
+  /** Bản đồ dish.id -> tên danh mục (category.name) để hiểu truy vấn theo nhóm món như "nước uống", "tráng miệng". */
+  categories?: Map<number, string>
+}
 
 /** Chọn các món trong `pool` khớp mọi từ khóa trong câu. Từ không nhận ra được trả về trong `ignored`. */
-export function interpret(text: string, pool: AloChoice[]) {
+export function interpret(text: string, pool: AloChoice[], options: InterpretOptions = {}) {
+  const categories = options.categories
+  const knownSource = options.knownPool ?? pool
   const dishWords = pool.map(c => wordsOf(c.dish.name))
-  const known = (w: string) => FOOD_WORDS.some(f => sameWord(w, f)) || dishWords.some(ws => ws.some(d => sameWord(w, d)))
-  const typed = [...new Set(wordsOf(text).filter(w => w.length > 1 && !/^\d/.test(w) && !FILLER.has(fold(w))))]
+  const catWords = pool.map(c => wordsOf(categories?.get(c.dish.id) ?? ''))
+  const knownWords = new Set([
+    ...knownSource.flatMap(c => [...wordsOf(c.dish.name), ...wordsOf(categories?.get(c.dish.id) ?? '')]),
+  ])
+  const knownList = [...knownWords]
+  const isFiller = (w: string) => FILLER.some(f => sameWord(w, f))
+  const isDrinkWord = (w: string) => sameWord(w, 'nước')
+  const known = (w: string) =>
+    FOOD_WORDS.some(f => sameWord(w, f)) ||
+    knownList.some(d => sameWord(w, d))
+  const typed = [...new Set(wordsOf(text).filter(w => w.length > 1 && !/^\d/.test(w) && !isFiller(w)))]
   const used = typed.filter(known)
   const ignored = typed.filter(w => !known(w))
+  const matchChoice = (c: AloChoice, i: number, w: string) => {
+    if (dishWords[i].some(d => sameWord(w, d))) return true
+    if (catWords[i].some(d => sameWord(w, d))) return true
+    if (fold(w) === 'chay' && wordsOf(c.restaurant.name).some(d => sameWord(w, d))) return true
+    if (isDrinkWord(w)) {
+      const cat = fold(categories?.get(c.dish.id) ?? '')
+      if (DRINK_CATEGORY.test(cat) || dishWords[i].some(d => DRINK_WORDS.some(dw => fold(d) === fold(dw)))) return true
+    }
+    return false
+  }
   // Chỉ có từ lạ thì không đoán món: trả rỗng để giao diện báo chưa hiểu thay vì gợi ý món không liên quan.
   const matches = used.length
-    ? pool.filter((c, i) => used.every(w => dishWords[i].some(d => sameWord(w, d)) ||
-      (fold(w) === 'chay' && wordsOf(c.restaurant.name).some(d => sameWord(w, d)))))
+    ? pool.filter((c, i) => used.every(w => matchChoice(c, i, w)))
     : ignored.length ? [] : pool
   return { matches, ignored }
 }
 
 export async function suggest(ctx: Ctx, input: z.infer<typeof question>, key?: string, request = fetch): Promise<AloReply> {
   const text = input.below && input.previous ? input.previous + ' · ' + input.text : input.text
-  const t = normalizeText(text).replace(/(\d)[., ]000\b/g, '$1000')
-  const budget = t.match(/\b(\d+)\s*(k\b|nghin|ngan|000\b)/)
+  const t = normalizeText(text).replace(/(\d)[., ]000(?=\D|$)/g, '$1000')
+  const budget = t.match(/\b(\d+)\s*(k|nghin|ngan|000)(?:d|vnd)?(?=\b|\s|$)/)
   const guests = Math.max(1, Number(t.match(/(\d+)\s*nguoi/)?.[1] || 1))
   const max = budget ? (Number(budget[1]) * 1000 - (/\bduoi\b/.test(t) ? 1 : 0)) / guests : Infinity
   const near = /\bgan\b/.test(t)
   const restaurants = listRestaurants(ctx, { page: 1, pageSize: 50, openNow: true, deliverAreaId: input.areaId, sort: 'distance' })
+  const allPool: AloChoice[] = []
   const pool: AloChoice[] = []
+  const categories = new Map<number, string>()
   for (const r of restaurants.items) {
     if (!r.deliverable || r.distanceKm === null) continue
     for (const category of menuOf(ctx, r.id)) for (const dish of category.dishes) {
-      if (dish.isAvailable && dish.price <= max && dish.price < (input.below ?? Infinity)) {
-        pool.push({ dish, distanceKm: r.distanceKm, restaurant: { id: r.id, name: r.name } })
-      }
+      if (!dish.isAvailable) continue
+      const item: AloChoice = { dish, distanceKm: r.distanceKm, restaurant: { id: r.id, name: r.name } }
+      categories.set(dish.id, category.name)
+      allPool.push(item)
+      if (dish.price <= max && dish.price < (input.below ?? Infinity)) pool.push(item)
     }
   }
-  const { matches, ignored } = interpret(text, pool)
+  const { matches, ignored } = interpret(text, pool, { knownPool: allPool, categories })
   let choices = matches.slice(0, 4)
   let source: AloReply['source'] = input.ai ? 'Dự phòng' : 'SQLite'
-  if (input.ai && key && matches.length && !near && !/@|(?:\d[ .-]?){9}/.test(text)) {
+  // Khi bật Gemini mà lọc từ khóa nội bộ ra rỗng (do có từ chưa hiểu), vẫn gửi `pool` đã lọc giá/khu vực cho Gemini xếp hạng.
+  const candidates = matches.length ? matches : (ignored.length ? pool : [])
+  if (input.ai && key && candidates.length && !near && !/@|(?:\d[ .-]?){9}/.test(text)) {
     try {
-      choices = await rank(text, matches.slice(0, 100), key, request)
+      choices = await rank(text, candidates.slice(0, 100), key, request)
       source = 'Gemini'
     } catch { /* Keep the local results. Never log the key or user input. */ }
   }
   if (near) {
-    choices = matches.filter((c,i) => matches.findIndex(m => m.restaurant.id === c.restaurant.id) === i).slice(0,4)
+    choices = matches.filter((c, i) => matches.findIndex(m => m.restaurant.id === c.restaurant.id) === i).slice(0, 4)
     source = 'SQLite'
   }
   const message = choices.length
     ? (near ? 'Quán gần bạn, mỗi quán một món.' : 'Gợi ý cho bạn.') + ' Giá mỗi phần chưa gồm phí giao.'
     : 'Chưa tìm thấy món phù hợp ở quán đang mở và giao được đến bạn. Thử đổi món hoặc ngân sách nhé.'
-  return { choices, source, message, ...(ignored.length ? { ignored } : {}) }
+  const showIgnored = ignored.length && !(source === 'Gemini' && choices.length)
+  return { choices, source, message, ...(showIgnored ? { ignored } : {}) }
 }
