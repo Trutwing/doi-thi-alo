@@ -18,7 +18,7 @@ const files: string[] = []
 const walk = (dir: string) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
-    if (statSync(p).isDirectory()) { if (p !== join(root, 'i18n', 'en')) walk(p) } else if (/\.tsx?$/.test(name) && !DATA_FILES.has(relative(root, p))) files.push(p)
+    if (statSync(p).isDirectory()) { if (p !== join(root, 'i18n', 'en')) walk(p) } else if (/\.tsx?$/.test(name) && !DATA_FILES.has(relative(root, p).replace(/\\/g, '/'))) files.push(p)
   }
 }
 walk(root)
