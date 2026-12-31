@@ -14,7 +14,7 @@ export function aloRoutes(ctx: Ctx) {
     const id = viewerOf(req).id
     const count = usage.get(id) ?? 0
     if (count >= 15) {
-      res.status(429).json({ error: { code: 'RATE_LIMIT', message: 'Bạn chờ một phút rồi thử lại nhé.' } })
+      res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Bạn chờ một phút rồi thử lại nhé.' } })
       return
     }
     usage.set(id, count + 1)

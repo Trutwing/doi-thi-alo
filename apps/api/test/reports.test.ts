@@ -118,14 +118,18 @@ test('NFR09: sao lưu CSDL ra tệp dùng được, chỉ giữ 7 bản gần nh
     assert.ok(fs.existsSync(file))
     assert.match(path.basename(file), /^dta-20261204\.db$/)
     const copy = openDb(file)
-    assert.equal(scalar(copy, 'select count(*) from users'), scalar(t.db, 'select count(*) from users'))
+    try {
+      assert.equal(scalar(copy, 'select count(*) from users'), scalar(t.db, 'select count(*) from users'))
+    } finally {
+      copy.close()
+    }
     for (let d = 5; d <= 14; d++) backupNow(t.db, dir, new Date(`2026-12-${String(d).padStart(2, '0')}T03:00:00Z`))
     const kept = fs.readdirSync(dir).filter((f) => f.endsWith('.db'))
     assert.equal(kept.length, 7)
     assert.ok(kept.includes('dta-20261214.db') && !kept.includes('dta-20261204.db'))
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
     await t.close()
+    fs.rmSync(dir, { recursive: true, force: true })
   }
 })
 

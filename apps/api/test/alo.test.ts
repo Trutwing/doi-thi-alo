@@ -130,3 +130,16 @@ test('Alo hiểu nước uống, giá 10.000đ và gọi Gemini khi matches rỗ
     assert.equal(aiFallback.ignored, undefined)
   } finally { await t.close() }
 })
+
+test('Alo giới hạn 15 lượt mỗi phút và trả mã lỗi RATE_LIMITED', async () => {
+  const t = await setupApp()
+  try {
+    const c = await t.as(CUSTOMER)
+    for (let i = 0; i < 15; i++) {
+      assert.equal((await c.post('/alo', { areaId: 7, text: 'Cơm tấm', ai: false })).status, 200)
+    }
+    const blocked = await c.post('/alo', { areaId: 7, text: 'Cơm tấm', ai: false })
+    assert.equal(blocked.status, 429)
+    assert.equal(blocked.body.error.code, 'RATE_LIMITED')
+  } finally { await t.close() }
+})
