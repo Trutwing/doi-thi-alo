@@ -1,3 +1,4 @@
+import { aloRoutes } from './routes/alo'
 import fs from 'node:fs'
 import path from 'node:path'
 import cors from 'cors'
@@ -37,6 +38,7 @@ export function createApp(deps: AppDeps): { app: express.Express; ctx: Ctx } {
   // Giờ của máy chủ theo đồng hồ của ứng dụng: giao diện dùng để đếm ngược đúng dù đồng hồ máy khách lệch.
   api.use((_req, res, next) => { res.set('X-Server-Time', ctx.clock.now().toISOString()); next() })
   api.use(attachViewer(ctx))
+  api.use(aloRoutes(ctx))
   api.use(publicRoutes(ctx))
   api.use(authRoutes(ctx))
   api.use(orderRoutes(ctx))

@@ -1,6 +1,7 @@
 import type { ArtKind } from '@dta/shared'
 import { Box, type SxProps, type Theme } from '@mui/material'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { foodPhoto } from './foodPhotos'
 
 // Hình minh họa món vẽ bằng mã: nhìn từ trên xuống, viền lam kiểu gốm sứ, mỗi món một biến thể theo `seed`.
 // Chưa có ảnh chụp thật thì dùng cái này; khi có ảnh, thêm image_url và đổi chỗ gọi DishArt.
@@ -208,6 +209,13 @@ export interface DishArtProps {
 
 /** Trang trí: tên món luôn nằm cạnh hình nên ẩn khỏi trình đọc màn hình. */
 export function DishArt({ kind, seed, sx }: DishArtProps) {
+  const src = foodPhoto(kind, seed)
+  const [failed, setFailed] = useState('')
+  if (failed !== src) {
+    return <Box component="img" src={src} alt="" aria-hidden loading="lazy" decoding="async"
+      onError={() => setFailed(src)}
+      sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', bgcolor: TINT[kind], ...sx }} />
+  }
   const rand = rng(seed + 1)
   return (
     <Box component="svg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" sx={{ display: 'block', width: '100%', height: '100%', bgcolor: TINT[kind], ...sx }}>

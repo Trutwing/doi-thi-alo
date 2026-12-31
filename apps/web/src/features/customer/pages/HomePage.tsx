@@ -23,10 +23,10 @@ function HeroArt() {
     </Box>
   )
   return (
-    <Box aria-hidden sx={{ position: 'relative', width: '100%', maxWidth: 470, height: 400, justifySelf: 'end', display: { xs: 'none', md: 'block' } }}>
-      {disc('noodle', 7, 300, { right: 40, top: 10 })}
-      {disc('rice', 3, 190, { left: 0, bottom: 20 })}
-      {disc('drink', 5, 130, { right: 0, bottom: 0 })}
+    <Box aria-hidden sx={{ position: 'relative', width: '100%', maxWidth: 470, height: 355, justifySelf: 'end', display: { xs: 'none', md: 'block' } }}>
+      {disc('noodle', 7, 275, { right: '8%', top: 0 })}
+      {disc('rice', 3, 176, { left: 0, bottom: 6 })}
+      {disc('drink', 5, 120, { right: 0, bottom: 0 })}
     </Box>
   )
 }
@@ -37,7 +37,7 @@ function Hero() {
   const { area } = useDeliveryArea()
   return (
     <Box sx={{ bgcolor: color.lam, color: '#fff' }}>
-      <Box sx={{ ...wrap, py: { xs: 4, md: 7 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.15fr) minmax(0, 1fr)' }, alignItems: 'center', gap: 4 }}>
+      <Box sx={{ ...wrap, py: { xs: 4, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.15fr) minmax(0, 1fr)' }, alignItems: 'center', gap: 4 }}>
         <Box className="hero-in" sx={{ display: 'grid', gap: 2.5 }}>
           <Typography variant="h1" component="h1" sx={{ color: '#fff', maxWidth: 640 }}>{t('Đói thì alo. Bữa nóng giao tới tận cửa.')}</Typography>
           <Typography sx={{ color: 'rgba(255,255,255,.86)', maxWidth: 520, fontSize: '1.0625rem' }}>
@@ -66,12 +66,18 @@ function CuisineRow() {
   return (
     <Box component="section" aria-labelledby="cuisine-h" sx={{ ...wrap, pt: 4 }}>
       <Typography id="cuisine-h" variant="h4" component="h2" sx={{ mb: 1.5 }}>{t('Bạn thèm món gì?')}</Typography>
-      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0.5, display: 'flex', gap: 1.5, overflowX: 'auto', scrollSnapType: 'x proximity', mx: -0.5 }}>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid',
+        gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(4, minmax(0,1fr))' },
+        columnGap: { xs: 1.5, md: 3 }, rowGap: 2.5 }}>
         {CUISINES.map((c, i) => (
-          <Box component="li" key={c.key} sx={{ scrollSnapAlign: 'start', flexShrink: 0 }}>
-            <Box component={RouterLink} to={`/tim-kiem?cuisine=${c.key}`} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, textDecoration: 'none', color: 'inherit', bgcolor: color.trang, border: `1px solid ${color.vien}`, borderRadius: 999, pl: 0.75, pr: 2, py: 0.75, '&:hover': { borderColor: color.lam, bgcolor: color.lamNhat } }}>
-              <Box sx={{ width: 40, height: 40, borderRadius: '50%', overflow: 'hidden' }}><DishArt kind={c.key} seed={i + 2} /></Box>
-              <Typography sx={{ fontWeight: 600 }}>{t(c.label)}</Typography>
+          <Box component="li" key={c.key}>
+            <Box component={RouterLink} to={`/tim-kiem?cuisine=${c.key}`}
+              sx={{ display: 'block', textDecoration: 'none', color: 'inherit', '&:hover': { color: color.lam },
+                '@media (prefers-reduced-motion: no-preference)': { '& img': { transition: 'transform .25s' }, '&:hover img': { transform: 'scale(1.04)' } } }}>
+              <Box sx={{ aspectRatio: '16 / 9', borderRadius: '10px', overflow: 'hidden' }}>
+                <DishArt kind={c.key} seed={i + 2} />
+              </Box>
+              <Typography sx={{ fontWeight: 700, mt: 1 }}>{t(c.label)}</Typography>
             </Box>
           </Box>
         ))}
@@ -137,7 +143,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CuisineRow />
+      <Box sx={{ bgcolor: color.trang, pb: 4 }}><CuisineRow /></Box>
       <Promos />
       <Section id="near-h" title={area ? t('Quán quanh {{area}}', { area: t(area.name) }) : t('Quán trên Đói Thì Alo')} hint={hint} to="/tim-kiem">
         <QueryBoundary query={all} isEmpty={(d) => d.items.length === 0} skeleton={<ListSkeleton rows={2} height={240} />}
@@ -145,6 +151,9 @@ export default function HomePage() {
           {(d) => <RestaurantGrid items={d.items} />}
         </QueryBoundary>
       </Section>
+      <Box sx={{ ...wrap, py: 3, fontSize: 13, color: 'text.secondary' }}>
+        <a href="/food/credits.html" style={{ color: 'inherit' }}>{t('Ảnh minh họa món ăn · Nguồn và tác giả')}</a>
+      </Box>
     </>
   )
 }
