@@ -12,11 +12,13 @@ const root = resolve(import.meta.dirname, '../src')
 const KEEP = new Set(['Đói Thì Alo', 'Tiếng Việt', 'Ngôn ngữ', 'useAuth cần nằm trong AuthProvider', 'useCart cần nằm trong CartProvider', 'useToast cần nằm trong ToastProvider', 'useDeliveryArea cần nằm trong LocationProvider'])
 const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸ]/
 
+/** Bảng dữ liệu có tên món tiếng Việt làm khóa tra cứu (khớp seed), không phải chữ hiện lên màn hình. */
+const DATA_FILES = new Set(['components/foodPhotos.ts'])
 const files: string[] = []
 const walk = (dir: string) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
-    if (statSync(p).isDirectory()) { if (p !== join(root, 'i18n', 'en')) walk(p) } else if (/\.tsx?$/.test(name)) files.push(p)
+    if (statSync(p).isDirectory()) { if (p !== join(root, 'i18n', 'en')) walk(p) } else if (/\.tsx?$/.test(name) && !DATA_FILES.has(relative(root, p))) files.push(p)
   }
 }
 walk(root)

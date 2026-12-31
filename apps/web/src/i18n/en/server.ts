@@ -209,4 +209,10 @@ export const dict: Record<string, string> = {
   'Giảm 15.000đ cho đơn từ 60.000đ': `₫15,000 off orders from ₫60,000`,
   'Mã mùa hè đã hết hạn': `Summer code, expired`,
   'Mã đã hết lượt dùng': `Code that has been used up`,
+
+  // routes/alo, services/alo
+  'Bạn chờ một phút rồi thử lại nhé.': `Please wait a minute and try again.`,
+  'Gợi ý cho bạn. Giá mỗi phần chưa gồm phí giao.': `Suggestions for you. Prices are per portion and do not include the delivery fee.`,
+  'Quán gần bạn, mỗi quán một món. Giá mỗi phần chưa gồm phí giao.': `Restaurants near you, one dish each. Prices are per portion and do not include the delivery fee.`,
+  'Chưa tìm thấy món phù hợp ở quán đang mở và giao được đến bạn. Thử đổi món hoặc ngân sách nhé.': `No matching dishes at restaurants that are open and deliver to you. Try a different dish or budget.`,
 }

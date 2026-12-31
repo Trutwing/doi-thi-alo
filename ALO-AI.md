@@ -28,7 +28,7 @@ GEMINI_MODEL=gemini-3.5-flash
 
 Khởi động lại npm start rồi bật công tắc Gemini trong chat. Không đưa khóa vào Git, mã giao diện hoặc tin nhắn. Yêu cầu gửi đến Google có thể phát sinh chi phí. Tắt công tắc để dùng bộ lọc nội bộ. Thay đổi công tắc sẽ xóa câu tìm kiếm trước khỏi ngữ cảnh gửi đi.
 
-- SQLite dùng bộ lọc theo từ khóa, ngân sách từng phần và khu vực. Tìm quán gần luôn xử lý nội bộ.
+- SQLite lọc món theo từ khóa (khớp nguyên từ và đúng dấu, nên "phô mai" không bị hiểu là phở), ngân sách từng phần và khu vực. Từ chưa hiểu được báo lại cho khách thay vì đoán món. Tìm quán gần luôn xử lý nội bộ.
 - Gemini chỉ xếp hạng các ID từ tối đa 100 món hợp lệ. Yêu cầu gồm câu tìm món, câu trước nếu hỏi rẻ hơn, ID món, tên món, giá và tên quán. Không nhập thông tin cá nhân. Ứng dụng không tự gửi địa chỉ, hồ sơ hoặc đơn hàng cho Google.
 - Dự phòng dùng kết quả nội bộ khi thiếu khóa, không gọi được Gemini, phản hồi sai, quá 8 giây hoặc yêu cầu không đủ điều kiện gửi đi. Không phải mọi câu tự do đều được hiểu. Chat chỉ nhớ kết quả gần nhất trong phiên giao diện, không lưu lịch sử vào SQLite.
 
@@ -36,4 +36,4 @@ Khởi động lại npm start rồi bật công tắc Gemini trong chat. Không
 
 Chạy npm test, npm run typecheck và npm run build. Bài kiểm thử Gemini dùng phản hồi mô phỏng. Muốn xác minh kết nối thật, bật Gemini, nhập “Cơm tấm dưới 50k” lúc quán đang mở và kiểm tra nhãn Gemini trên kết quả.
 
-POST /api/alo chỉ dành cho khách hàng đăng nhập, giới hạn 15 lượt mỗi phút theo tài khoản trong từng tiến trình. File apps/api/src/services/alo.ts lọc và xếp hạng món. Giao diện apps/web/src/features/customer/AloChat.tsx dùng API danh mục, đơn hàng và CartProvider hiện có. Cửa sổ chat dùng tiếng Việt, ẩn trên trang thanh toán. Dùng dữ liệu mẫu để chạy trên máy cá nhân. Trước khi đưa lên mạng cần thay khóa JWT mặc định, bỏ tài khoản mẫu và cấu hình bảo mật máy chủ.
+POST /api/alo chỉ dành cho khách hàng đăng nhập, giới hạn 15 lượt mỗi phút theo tài khoản trong từng tiến trình. File apps/api/src/services/alo.ts lọc và xếp hạng món. Giao diện apps/web/src/features/customer/AloChat.tsx dùng API danh mục, đơn hàng và CartProvider hiện có. Cửa sổ chat đổi theo công tắc VI/EN của ứng dụng, ẩn trên trang thanh toán. Câu gõ tự do hiện chỉ hiểu tiếng Việt, các nút gợi ý dùng được ở cả hai ngôn ngữ. Dùng dữ liệu mẫu để chạy trên máy cá nhân. Trước khi đưa lên mạng cần thay khóa JWT mặc định, bỏ tài khoản mẫu và cấu hình bảo mật máy chủ.

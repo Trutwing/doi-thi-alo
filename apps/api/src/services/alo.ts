@@ -35,6 +35,32 @@ export async function rank(text: string, items: AloChoice[], key: string, reques
   })
 }
 
+// Tìm món theo từ khóa. Khớp từng từ nguyên vẹn, không khớp giữa chữ ("tra" không khớp "trái cây", "ga" không khớp "ngan").
+// Khớp theo dấu: gõ có dấu thì phải đúng dấu ("phô mai" không phải "phở", "bơ" không phải "bò"), gõ không dấu thì khớp mọi dấu.
+const fold = normalizeText
+const wordsOf = (s: string) => s.toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu) ?? []
+const sameWord = (typed: string, word: string) => (typed === fold(typed) ? typed === fold(word) : typed === word)
+// Từ đệm hoặc chỉ ý định, không phải tên món: không lọc theo chúng và không báo là chưa hiểu (đã bỏ dấu).
+const FILLER = new Set(('toi minh muon an uong gi do la co khong mon nao nhe cho giup goi y tim hom nay duoi tren khoang nguoi phan ' +
+  'mot hai ba bon nam va voi cua tai re hon ngon gan quan nong nhanh can mua dat xin vui long di nua the ma de ban oi').split(' '))
+// Từ món quen thuộc. Nhận ra được cả khi quán đang đóng cửa, lúc đó trả "chưa tìm thấy" thay vì "chưa hiểu".
+const FOOD_WORDS = ['cơm', 'tấm', 'bún', 'bò', 'trà', 'sữa', 'bánh', 'mì', 'phở', 'chay', 'cay', 'nướng', 'gà', 'sườn', 'chè', 'cà', 'phê', 'pizza', 'sushi']
+
+/** Chọn các món trong `pool` khớp mọi từ khóa trong câu. Từ không nhận ra được trả về trong `ignored`. */
+export function interpret(text: string, pool: AloChoice[]) {
+  const dishWords = pool.map(c => wordsOf(c.dish.name))
+  const known = (w: string) => FOOD_WORDS.some(f => sameWord(w, f)) || dishWords.some(ws => ws.some(d => sameWord(w, d)))
+  const typed = [...new Set(wordsOf(text).filter(w => w.length > 1 && !/^\d/.test(w) && !FILLER.has(fold(w))))]
+  const used = typed.filter(known)
+  const ignored = typed.filter(w => !known(w))
+  // Chỉ có từ lạ thì không đoán món: trả rỗng để giao diện báo chưa hiểu thay vì gợi ý món không liên quan.
+  const matches = used.length
+    ? pool.filter((c, i) => used.every(w => dishWords[i].some(d => sameWord(w, d)) ||
+      (fold(w) === 'chay' && wordsOf(c.restaurant.name).some(d => sameWord(w, d)))))
+    : ignored.length ? [] : pool
+  return { matches, ignored }
+}
+
 export async function suggest(ctx: Ctx, input: z.infer<typeof question>, key?: string, request = fetch): Promise<AloReply> {
   const text = input.below && input.previous ? input.previous + ' · ' + input.text : input.text
   const t = normalizeText(text).replace(/(\d)[., ]000\b/g, '$1000')
@@ -52,9 +78,7 @@ export async function suggest(ctx: Ctx, input: z.infer<typeof question>, key?: s
       }
     }
   }
-  const term = t.match(/\b(com tam|com ga|bun bo|tra sua|banh mi|com|bun|pho|chay|cay|nuong|ga|suon|tra|che|mi|bo|ca phe|pizza|sushi)\b/)?.[0]
-  const matches = pool.filter(({ dish, restaurant }) => !term || normalizeText(dish.name).includes(term) ||
-    (term === 'chay' && restaurant.name.includes('Chay')))
+  const { matches, ignored } = interpret(text, pool)
   let choices = matches.slice(0, 4)
   let source: AloReply['source'] = input.ai ? 'Dự phòng' : 'SQLite'
   if (input.ai && key && matches.length && !near && !/@|(?:\d[ .-]?){9}/.test(text)) {
@@ -70,5 +94,5 @@ export async function suggest(ctx: Ctx, input: z.infer<typeof question>, key?: s
   const message = choices.length
     ? (near ? 'Quán gần bạn, mỗi quán một món.' : 'Gợi ý cho bạn.') + ' Giá mỗi phần chưa gồm phí giao.'
     : 'Chưa tìm thấy món phù hợp ở quán đang mở và giao được đến bạn. Thử đổi món hoặc ngân sách nhé.'
-  return { choices, source, message }
+  return { choices, source, message, ...(ignored.length ? { ignored } : {}) }
 }

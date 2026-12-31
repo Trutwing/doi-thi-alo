@@ -336,4 +336,6 @@ export interface AloReply {
   choices: AloChoice[]
   source: 'Gemini' | 'SQLite' | 'Dự phòng'
   message: string
+  /** Từ trong câu hỏi mà Alo chưa hiểu nên bỏ qua, để giao diện báo cho khách. */
+  ignored?: string[]
 }

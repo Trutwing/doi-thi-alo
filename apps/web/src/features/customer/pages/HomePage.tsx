@@ -152,7 +152,7 @@ export default function HomePage() {
         </QueryBoundary>
       </Section>
       <Box sx={{ ...wrap, py: 3, fontSize: 13, color: 'text.secondary' }}>
-        <a href="/food/credits.html" style={{ color: 'inherit' }}>Ảnh minh họa món ăn · Nguồn và tác giả</a>
+        <a href="/food/credits.html" style={{ color: 'inherit' }}>{t('Ảnh minh họa món ăn · Nguồn và tác giả')}</a>
       </Box>
     </>
   )

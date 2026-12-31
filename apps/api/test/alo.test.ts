@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setupApp, CUSTOMER, ADMIN } from './helpers'
-import { suggest } from '../src/services/alo'
+import type { AloChoice } from '@dta/shared'
+import { interpret, suggest } from '../src/services/alo'
 
 const input = { areaId: 7, text: 'Cơm tấm dưới 45k', ai: true }
 
@@ -49,5 +50,43 @@ test('Gemini chỉ chọn ID hợp lệ, dự phòng khi lỗi hoặc ID lạ', 
     assert.deepEqual(await suggest(t.ctx,input,'test',mock(-1)),local)
     assert.deepEqual(await suggest(t.ctx,input,'test',async()=>new Response('',{status:429})),local)
     assert.deepEqual(await suggest(t.ctx,input,'test',async()=>{throw Error('offline')}),local)
+  } finally { await t.close() }
+})
+
+test('Từ khóa khớp nguyên từ và đúng dấu, từ lạ được báo thay vì bị bỏ qua', () => {
+  const pool = ['Phở gà', 'Bún bò Huế', 'Trái cây dầm', 'Trà đào', 'Cơm tấm sườn', 'Gà nướng', 'Ngan nướng'].map((name, id) => ({
+    dish: { id, name }, restaurant: { id: 1, name: 'Quán thử' }, distanceKm: 1,
+  })) as unknown as AloChoice[]
+  const names = (text: string) => interpret(text, pool).matches.map(c => c.dish.name)
+  assert.deepEqual(names('phở'), ['Phở gà'])
+  assert.deepEqual(names('pho'), ['Phở gà'])
+  assert.deepEqual(names('phô mai'), [], 'gõ có dấu "phô" thì không được hiểu là phở')
+  assert.deepEqual(names('bơ'), [], '"bơ" không phải "bò"')
+  assert.deepEqual(names('bò'), ['Bún bò Huế'])
+  assert.deepEqual(names('tra'), ['Trà đào'], '"tra" không khớp giữa chữ "trái"')
+  assert.deepEqual(names('ga'), ['Phở gà', 'Gà nướng'], '"ga" không khớp giữa chữ "ngan"')
+  assert.deepEqual(names('sườn'), ['Cơm tấm sườn'], 'từ có trong tên món nhưng không nằm trong danh sách từ khóa vẫn lọc được')
+  assert.deepEqual(names('cơm tấm dưới 50k'), ['Cơm tấm sườn'])
+  assert.deepEqual(names('Hôm nay ăn gì?'), pool.map(c => c.dish.name), 'câu chỉ có từ đệm thì gợi ý chung')
+  assert.deepEqual(names('ăn ngan nướng'), ['Ngan nướng'], 'mọi từ khóa đều phải khớp trong cùng một món')
+  const noNgan = interpret('ăn ngan nướng', pool.filter(c => c.dish.name !== 'Ngan nướng'))
+  assert.deepEqual(noNgan.ignored, ['ngan'], 'từ không có món nào mang tên thì được báo là chưa hiểu')
+  assert.deepEqual(noNgan.matches.map(c => c.dish.name), ['Gà nướng'])
+  const unknown = interpret('hamburger phô mai', pool)
+  assert.deepEqual(unknown.matches, [])
+  assert.deepEqual(unknown.ignored, ['hamburger', 'phô', 'mai'])
+  assert.deepEqual(interpret('pizza dưới 50k', pool).ignored, [], 'từ món quen thuộc nhưng chưa có trong thực đơn thì không báo chưa hiểu')
+})
+
+test('Alo báo từ chưa hiểu và không đoán món', async () => {
+  const t = await setupApp()
+  try {
+    const c = await t.as(CUSTOMER)
+    const { body } = await c.post('/alo', { areaId: 7, text: 'hamburger', ai: false })
+    assert.deepEqual(body.choices, [])
+    assert.deepEqual(body.ignored, ['hamburger'])
+    const plain = await c.post('/alo', { areaId: 7, text: 'Cơm tấm dưới 50k', ai: false })
+    assert.ok(plain.body.choices.length)
+    assert.equal(plain.body.ignored, undefined)
   } finally { await t.close() }
 })
